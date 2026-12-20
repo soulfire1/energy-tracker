@@ -228,29 +228,36 @@ $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
 $('pickBtn').onclick = e => { e.stopPropagation(); const l = $('pickList'); l.hidden = !l.hidden; $('pickBtn').setAttribute('aria-expanded', !l.hidden); };
 document.addEventListener('click', () => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); });
 
-// ---- live: asks the Cloudflare worker for each plug's reading every 10 seconds ----
+// ---- live: plugs take turns. Every 5 seconds one plug is refreshed, so with two plugs
+// Site Office updates at 0s, 10s, 20s... and Kitchen at 5s, 15s, 25s... (each plug every 10 seconds) ----
 if (LIVE_URL && !LIVE_URL.startsWith('__')) {
-  let last = null;
-  const poll = async () => {
+  let last = null, turn = 0;
+  const readings = {};
+  const draw = () => {
+    const names = [...new Set([...DATA.devices, ...Object.keys(readings)])];
+    const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
+    const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
+    $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
+    $('plugs').innerHTML = names.map(n => { const r = readings[n];
+      const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
+      return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
+  };
+  const poll = async (plug) => {
     if (document.hidden) return;
     try {
-      const res = await fetch(LIVE_URL, {cache:'no-store'});
+      const res = await fetch(LIVE_URL + (plug ? '?plug=' + encodeURIComponent(plug) : ''), {cache:'no-store'});
       const j = await res.json();
       if (!j.ok) throw new Error(j.error);
-      const readings = j.plugs || {'Site Office': j};
-      last = Date.now();
-      const names = [...new Set([...DATA.devices, ...Object.keys(readings)])];
-      const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
-      const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
-      $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
-      $('plugs').innerHTML = names.map(n => { const r = readings[n];
-        const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
-        return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
+      Object.assign(readings, j.plugs || {'Site Office': j});
+      last = Date.now(); draw();
       $('dot').className = 'dot on';
     } catch (e) { $('dot').className = 'dot err'; $('ago').textContent = 'offline'; }
   };
   setInterval(() => { if (last) { const s = Math.round((Date.now() - last) / 1000); $('ago').textContent = s < 2 ? 'live' : 'live · ' + s + 's ago'; } }, 1000);
-  poll(); setInterval(poll, 10000);
+  poll();                                                     // first load: every plug at once
+  const order = ['Site Office', ...DATA.devices.filter(n => n !== 'Site Office')];
+  turn = 1;                                                   // 0s: all plugs, 5s: Kitchen, 10s: Site Office, 15s: Kitchen ...
+  setInterval(() => poll(order[turn++ % order.length]), 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 } else { $('ago').textContent = 'not set up'; }
 

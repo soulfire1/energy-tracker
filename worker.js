@@ -89,7 +89,8 @@ export default {
     try {
       await ensureToken(env);
       const plugs = {};
-      for (const [name, id] of plugList(env)) {
+      const only = new URL(request.url).searchParams.get("plug");   // ?plug=Kitchen reads just that one
+      for (const [name, id] of plugList(env).filter(([n]) => !only || n === only)) {
         try { plugs[name] = await readPlug(env, id); }
         catch (e) { plugs[name] = { ok: false, error: String(e.message || e) }; }
       }
