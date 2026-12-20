@@ -5,162 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site Energy Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f6f7,#121316);--panel:light-dark(#fff,#1b1d21);--side:light-dark(#fafafa,#17191c);
-  --ink:light-dark(#1b1c1f,#ececef);--muted:light-dark(#6b6d74,#9a9ca3);--line:light-dark(#e7e7ea,#2b2e33);
-  --hover:light-dark(#f1f1f3,#22252a);--bar:light-dark(#ececee,#2a2d33);--sel:#2f6fdf;--brand:#ec4f9b;
-  --link:light-dark(#6b8a12,#a8c74a);--ok:#2fb36b;--okbg:light-dark(#eefaf3,#16281e)}
+  --bg:light-dark(#f3f5f9,#0f1218);--card:light-dark(#fff,#181c24);--ink:light-dark(#141a24,#e9edf4);--muted:light-dark(#667085,#98a2b3);
+  --line:light-dark(#e6e9ef,#262c37);--soft:light-dark(#eef2f8,#1f2530);--blue:#2f6fdf;--blue2:light-dark(#dbe6fb,#22345a);
+  --amber:#f29d38;--green:#1f9d63;--red:#d64545}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
+.ico{width:18px;height:18px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
-aside{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.proj{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-align:left}
-.logo{flex:none;width:36px;height:36px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff}
-.proj small{display:block;color:var(--muted);font-size:12px}
-.proj b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.menu{position:absolute;left:10px;right:10px;top:64px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;z-index:5}
-.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:7px;cursor:pointer}
-.menu button:hover,.menu button[aria-current]{background:var(--hover)}
-.menu small{display:block;color:var(--muted);font-size:12px}
-.grp{color:var(--muted);font-size:13px;margin:18px 10px 4px}
-nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
-nav a:hover{background:var(--hover)}nav a.on{background:var(--hover);font-weight:600}
-nav svg,.ico{width:18px;height:18px;flex:none}
-.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line)}
-.av{width:34px;height:34px;border-radius:50%;background:var(--hover);display:grid;place-items:center;font-size:12px;font-weight:600}
-.me small{display:block;color:var(--muted);font-size:12px}
-@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line)}aside .grp,aside nav,.me{display:none}.proj{max-width:340px}}
+.top{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}
+.bolt{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.pick{position:relative}
+.pickbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;max-width:100%}
+.pickbtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.pickbtn .no{background:var(--blue2);color:var(--blue);border-radius:999px;padding:1px 8px;font-size:13px;font-weight:700}
+.list{position:absolute;top:calc(100% + 6px);left:0;min-width:280px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.14);padding:6px}
+.list button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:10px 12px;cursor:pointer}
+.list button:hover,.list button[aria-current]{background:var(--soft)}.list small{display:block;color:var(--muted);font-size:13px}
+.up{margin-left:auto;display:flex;align-items:center;gap:8px;border:0;background:var(--ink);color:var(--card);border-radius:999px;padding:9px 16px;cursor:pointer;min-height:40px;font-weight:600;white-space:nowrap}
+.up:hover{opacity:.9}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:640px){.brand span{display:none}.up span{display:none}.up{padding:9px 12px}}
 </style>
-<div class="app">
-<aside>
-  <div style="position:relative;width:100%">
-    <button class="proj" id="projBtn" aria-haspopup="true" aria-expanded="false">
-      <span class="logo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-      <span style="flex:1"><small>Peach · Energy</small><b id="projName">2570 - DPV Health Craigieburn</b></span>
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="menu" id="projMenu" hidden>
-      <button aria-current="true"><b>2570 - DPV Health Craigieburn</b><small id="menuPlugs"></small></button>
-    </div>
+<div class="top"><div class="in">
+  <div class="brand"><div class="bolt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><span>Site Energy</span></div>
+  <div class="pick">
+    <button class="pickbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="no">2570</span><b>DPV Health Craigieburn</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="list" id="pickList" hidden><button aria-current="true"><b>2570 · DPV Health Craigieburn</b><small id="pickPlugs"></small></button></div>
   </div>
-  <div class="grp">General</div>
-  <nav>
-    <a href="#top" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>Home</a>
-    <a href="#usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Daily usage</a>
-    <a href="#months"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Monthly</a>
-    <a href="#" id="navUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Upload old data</a>
-  </nav>
-  <div class="me"><span class="av">FC</span><span>Fredy Collard<small>Construction Cadet</small></span></div>
-</aside>
-
-<main id="top">
-<style>
-header{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
-header .crumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500}
-.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 12px;cursor:pointer;min-height:40px}
-.btn:hover{background:var(--hover)}.btn:focus-visible,.proj:focus-visible,.seg button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-.wrap{padding:22px 24px 40px;max-width:1500px}
-.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-h1{font-size:30px;line-height:1.05;margin:0;font-weight:600}
-.meta{color:var(--muted)}.meta b{color:var(--ink);font-weight:500}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px;max-width:860px}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-.chip .l{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
-.chip .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.chip .v small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
-.note{color:var(--muted);font-size:13px;margin:-8px 0 14px}
-</style>
-<header>
-  <span class="crumb"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>Home</span>
-  <span style="flex:1"></span>
-  <button class="btn" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Upload data</button>
+  <button class="up" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Add old data</span></button>
   <input type="file" id="uploadFile" accept=".csv,text/csv" hidden>
-</header>
-<div class="wrap">
-  <div class="head"><h1>Energy</h1><div class="meta"><span id="today"></span> &nbsp;|&nbsp; <b>Craigieburn</b> &nbsp;|&nbsp; <span id="updated"></span></div></div>
-  <div class="note" id="uploadMsg" hidden></div>
-  <div class="chips" id="chips"></div>
+</div></div>
 
 <style>
-.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:1100px){.grid{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
-.card h2{font-size:17px;margin:0;font-weight:600}
-.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{border:0;background:none;padding:7px 11px;cursor:pointer;font-size:13px;min-height:36px}
-.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--hover);font-weight:600}
-.range{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
-.bars{display:flex;align-items:flex-end;gap:6px;height:230px;border-bottom:1px solid var(--line);padding-top:8px}
-.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative}
-.b{background:var(--bar);border-radius:3px 3px 0 0;display:flex;align-items:flex-end;justify-content:center;font-size:12px;padding-bottom:4px;min-height:3px;transition:background .15s}
-.col:hover .b{background:light-dark(#dcdce0,#353840)}.col.sel .b{background:var(--sel);color:#fff}
-.xl{display:flex;gap:6px;margin-top:6px}.xl span{flex:1;text-align:center;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
-.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);font-size:12px;border-radius:7px;padding:6px 8px;white-space:nowrap;pointer-events:none;z-index:3;display:none}
-.col:hover .tip{display:block}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
-th{font-weight:600;background:var(--hover)}td a{color:var(--link);text-decoration:none}
-.dh{display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px;font-weight:600;font-size:15px}
-.share{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--bar);vertical-align:middle;margin-left:8px;overflow:hidden}.share i{display:block;height:100%;background:var(--sel)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
+.hi{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted)}
+.msg{background:var(--blue2);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.now{background:linear-gradient(160deg,var(--blue),#1d4fb0);color:#fff;border:0}
+.now .lab{display:flex;justify-content:space-between;align-items:center;font-weight:600;opacity:.92}
+.live{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:#5ef0a5}.dot.on{animation:p 1.6s infinite}.dot.err{background:#ffb4b4}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(94,240,165,.6)}70%{box-shadow:0 0 0 8px rgba(94,240,165,0)}100%{box-shadow:none}}
+.watts{font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.watts small{font-size:20px;font-weight:600;opacity:.8;margin-left:4px}
+.rate{opacity:.85}
+.plugs{display:grid;gap:10px;margin-top:20px}
+.pl{display:grid;grid-template-columns:110px minmax(0,1fr) 72px;align-items:center;gap:10px;font-size:14px}
+.pl .tr{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}.pl .tr i{display:block;height:100%;background:#fff;border-radius:5px;transition:width .8s}
+.pl b{text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tile .l{color:var(--muted);font-weight:600;font-size:14px}
+.tile .v{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.tile .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
+.tile .s{font-size:13px;color:var(--muted);margin-top:2px}
+.up1{color:var(--red);font-weight:700}.dn1{color:var(--green);font-weight:700}
 </style>
-<div class="grid">
-  <section class="card" id="usage">
-    <div class="ch"><h2>2570 Consumption</h2>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="range" id="rangeTxt"></span>
-      <div class="seg" id="seg"><button data-d="8" class="on">Week</button><button data-d="14">14 days</button><button data-d="31">Month</button><button data-d="0">All</button></div></div>
+<main>
+  <div class="hi"><div><h1>How much power the site is using</h1></div><div class="sub" id="when"></div></div>
+  <div class="msg" id="uploadMsg" hidden></div>
+  <section class="hero">
+    <div class="card now" id="nowCard">
+      <div class="lab"><span>Right now</span><span class="live"><span class="dot" id="dot"></span><span id="ago">waiting</span></span></div>
+      <div class="watts" id="watts">-- <small>W</small></div>
+      <div class="rate" id="rate">Live reading from each plug, every 10 seconds</div>
+      <div class="plugs" id="plugs"></div>
     </div>
-    <div class="bars" id="bars"></div>
-    <div class="xl" id="xl"></div>
-    <div class="dh"><span id="dayTitle"></span><span class="meta" style="font-weight:400;font-size:13px">kWh by plug</span></div>
-    <table><thead><tr><th>Plug</th><th>kWh</th><th>Cost</th><th>Share</th></tr></thead><tbody id="dayRows"></tbody></table>
+    <div class="tiles" id="tiles"></div>
   </section>
 
 <style>
-.side{display:grid;gap:16px}
-.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--okbg)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.live{animation:p 1.6s infinite}.dot.err{background:#d64545}
-@keyframes p{0%{box-shadow:0 0 0 0 rgba(47,179,107,.55)}70%{box-shadow:0 0 0 7px rgba(47,179,107,0)}100%{box-shadow:none}}
-.ttl{display:flex;align-items:center;gap:10px}.ttl .logo{width:24px;height:24px;border-radius:6px}.ttl .logo svg{width:14px;height:14px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
-.stats div{padding:6px 10px;border-right:1px solid var(--line)}.stats div:last-child{border:0}
-.stats b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:6px}.stats span{font-size:13px}
-@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.stats div:nth-child(2){border:0}}
-.w{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:10px 0 4px}.w small{font-size:15px;color:var(--muted);font-weight:500}
-.meter{height:8px;background:var(--bar);border-radius:5px;overflow:hidden;margin:8px 0 12px}.meter div{height:100%;width:0;background:var(--ok);transition:width .8s,background .8s}
-.plug{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
-.plug span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
+.ch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+h2{font-size:19px;margin:0;font-weight:700}
+.tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:36px;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.bars{display:flex;align-items:flex-end;gap:5px;height:240px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative}
+.b{border-radius:8px 8px 4px 4px;background:var(--blue2);min-height:4px;transition:background .15s}
+.col:hover .b{background:color-mix(in srgb,var(--blue) 45%,var(--blue2))}.col.sel .b{background:var(--blue)}
+.vl{font-size:12px;text-align:center;color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}.col.sel .vl{color:var(--ink);font-weight:700}
+.xl{display:flex;gap:5px;margin-top:8px}.xl span{flex:1;text-align:center;color:var(--muted);font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:12px;border-radius:10px;padding:7px 10px;white-space:nowrap;pointer-events:none;z-index:3;display:none}
+.col:hover .tip{display:block}
+.day{background:var(--soft);border-radius:16px;padding:16px}
+.day .d{color:var(--muted);font-weight:600}
+.day .t{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.day .t small{font-size:14px;color:var(--muted);font-weight:600;margin-left:3px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row span{display:flex;align-items:center;gap:8px}.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.row b{font-variant-numeric:tabular-nums}.row small{color:var(--muted);font-weight:500;margin-left:6px}
 </style>
-  <div class="side">
-    <section class="card">
-      <div class="ch" style="margin:0"><div class="ttl"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h2>2570 - DPV Health Craigieburn</h2></div><span class="pill"><span class="dot"></span>Tracking</span></div>
-      <div class="meta" style="margin-top:12px">Since tracking started, there has been a total of:</div>
-      <div class="stats" id="stats"></div>
-    </section>
-    <section class="card" id="live" hidden>
-      <div class="ch" style="margin:0"><h2>Using right now</h2><span class="pill"><span class="dot live" id="dot"></span><span id="ago">connecting</span></span></div>
-      <div class="w" id="watts">-- <small>W</small></div>
-      <div class="meter"><div id="bar"></div></div>
-      <div id="plugs"></div>
-    </section>
-    <section class="card" id="months">
-      <div class="ch"><h2>By month</h2></div>
-      <div id="monthTbl"></div>
-    </section>
-  </div>
-</div>
-</div>
+  <section class="card" id="usage" style="margin-bottom:16px">
+    <div class="ch"><div><h2>Daily use</h2><div class="sub" id="rangeTxt"></div></div>
+      <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button></div></div>
+    <div class="split">
+      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div></div>
+      <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
+    </div>
+  </section>
+
+<style>
+.mrow{display:grid;grid-template-columns:90px minmax(0,1fr) 120px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft)}
+.mrow .n{text-align:right;font-variant-numeric:tabular-nums}.mrow .n b{display:block;font-size:17px}.mrow .n small{color:var(--muted)}
+.key{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}.key span{display:flex;align-items:center;gap:6px}
+@media(max-width:520px){.mrow{grid-template-columns:70px minmax(0,1fr) 84px;gap:10px}}
+.foot{color:var(--muted);font-size:13px;margin-top:18px;text-align:center}
+</style>
+  <section class="card" id="months">
+    <div class="ch"><h2>Month by month</h2><div class="key" id="key"></div></div>
+    <div id="monthRows"></div>
+  </section>
+  <div class="foot" id="foot"></div>
 </main>
-</div>
 
 <script>
 {
@@ -170,89 +145,83 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f2 = n => n.toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2});
 const cost = k => '$' + (k * DATA.rate / 100).toFixed(2);
+const COLORS = ['var(--amber)', 'var(--blue)', 'var(--green)', '#9b59b6'];
+const col = p => COLORS[[...DATA.devices].sort().indexOf(p) % COLORS.length];
 const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Melbourne'}).format(new Date());
-const D = s => new Date(s + 'T00:00:00Z');
-const iso = d => d.toISOString().slice(0,10);
+const D = s => new Date(s + 'T00:00:00Z'), iso = d => d.toISOString().slice(0,10);
 const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 const nice = (s, o) => D(s).toLocaleDateString('en-AU', Object.assign({timeZone:'UTC'}, o));
-let byDay = {}, selected = today, span = 8;
+let byDay = {}, selected = today, span = 7;
 
-function index() {
-  byDay = {};
-  DATA.daily.forEach(r => { (byDay[r.date] ??= {})[r.device] = (byDay[r.date][r.device] || 0) + r.kwh; });
-}
+const index = () => { byDay = {}; DATA.daily.forEach(r => { (byDay[r.date] ??= {})[r.device] = (byDay[r.date][r.device] || 0) + r.kwh; }); };
 const dayTotal = d => Object.values(byDay[d] || {}).reduce((a,b) => a + b, 0);
-const sumWhere = f => Object.keys(byDay).filter(f).reduce((a,d) => a + dayTotal(d), 0);
+const sumRange = (a, b) => Object.keys(byDay).filter(d => d >= a && d <= b).reduce((s,d) => s + dayTotal(d), 0);
+const vs = (now, before, label) => { if (!before) return label; const p = Math.round((now - before) / before * 100);
+  return p === 0 ? 'Same as ' + label : `<span class="${p > 0 ? 'up1' : 'dn1'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span> vs ${label}`; };
 
-function chips() {
-  const weekStart = add(today, -D(today).getUTCDay());            // Sunday to Saturday
-  const month = today.slice(0,7);
-  const items = [
-    ['Today', sumWhere(d => d === today)],
-    ['This week', sumWhere(d => d >= weekStart && d <= today)],
-    ['This month', sumWhere(d => d.startsWith(month))],
-    ['To date', sumWhere(() => true)],
+function tiles() {
+  const dow = D(today).getUTCDay(), ws = add(today, -dow);                 // weeks run Sunday to Saturday
+  const ms = today.slice(0,8) + '01', dayN = +today.slice(8);
+  const lmEnd = add(ms, -1), lm = lmEnd.slice(0,8) + '01', lmSame = add(lm, Math.min(dayN, +lmEnd.slice(8)) - 1);
+  const first = Object.keys(byDay).sort()[0] || today;
+  const t = [
+    ['Today', sumRange(today, today), 'Yesterday ' + f2(sumRange(add(today,-1), add(today,-1))) + ' kWh'],
+    ['This week', sumRange(ws, today), vs(sumRange(ws, today), sumRange(add(ws,-7), add(today,-7)), 'last week so far')],
+    ['This month', sumRange(ms, today), vs(sumRange(ms, today), sumRange(lm, lmSame), 'last month so far')],
+    ['To date', sumRange(first, today), 'Since ' + nice(first, {day:'numeric', month:'short'})],
   ];
-  const icon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
-  $('chips').innerHTML = items.map(([l,v]) => `<div class="chip"><div class="l">${icon}${l}</div><div class="v">${f2(v)}<small>kWh</small></div><div class="l" style="font-size:12px">${cost(v)}</div></div>`).join('');
-  $('today').textContent = nice(today, {day:'numeric', month:'short', year:'numeric'});
-  $('updated').textContent = 'Updated ' + (DATA.updated.split(', ')[1] || DATA.updated);
-  $('menuPlugs').textContent = DATA.devices.join(' · ');
+  $('tiles').innerHTML = t.map(([l,v,s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${f2(v)}<small>kWh</small></div><div class="s">${cost(v)} · ${s}</div></div>`).join('');
+  $('when').textContent = nice(today, {weekday:'long', day:'numeric', month:'long'}) + ' · Craigieburn';
+  $('pickPlugs').textContent = DATA.devices.join(' · ');
+  $('foot').textContent = 'Daily totals updated ' + DATA.updated + ' · cost at ' + DATA.rate + 'c per kWh';
 }
 
 function chart() {
   const all = Object.keys(byDay).sort();
   const first = span ? add(today, -(span - 1)) : (all[0] || today);
   const days = []; for (let d = first; d <= today; d = add(d, 1)) days.push(d);
-  const max = Math.max(1, ...days.map(dayTotal));
-  const short = days.length <= 14;
-  $('rangeTxt').textContent = nice(days[0], {month:'short', day:'numeric'}) + ' – ' + nice(today, {month:'short', day:'numeric', year:'numeric'});
-  $('bars').innerHTML = days.map(d => {
-    const t = dayTotal(d), parts = DATA.devices.map(p => `${esc(p)} ${f2((byDay[d]||{})[p] || 0)}`).join('<br>');
-    return `<div class="col${d === selected ? ' sel' : ''}" data-d="${d}"><div class="tip"><b>${nice(d,{weekday:'short',day:'numeric',month:'short'})}: ${f2(t)} kWh</b><br>${parts}</div><div class="b" style="height:${t / max * 100}%">${short && t >= .05 ? (t < 10 ? t.toFixed(1) : Math.round(t)) : ''}</div></div>`;
-  }).join('');
+  if (!days.includes(selected)) selected = today;
+  const max = Math.max(.5, ...days.map(dayTotal)), short = days.length <= 14;
+  $('rangeTxt').textContent = nice(days[0], {day:'numeric', month:'short'}) + ' to ' + nice(today, {day:'numeric', month:'short'}) + ' · ' + f2(days.reduce((s,d) => s + dayTotal(d), 0)) + ' kWh';
+  $('bars').innerHTML = days.map(d => { const t = dayTotal(d);
+    const parts = DATA.devices.map(p => `${esc(p)} ${f2((byDay[d]||{})[p] || 0)}`).join(' · ');
+    return `<div class="col${d === selected ? ' sel' : ''}" data-d="${d}"><div class="tip">${nice(d,{weekday:'short',day:'numeric',month:'short'})} · <b>${f2(t)} kWh</b><br>${parts}</div>${short ? `<div class="vl">${t ? t.toFixed(1) : ''}</div>` : ''}<div class="b" style="height:${t / max * 88}%"></div></div>`; }).join('');
   const every = Math.ceil(days.length / 10);
   $('xl').innerHTML = days.map((d,i) => `<span>${i % every ? '' : short ? nice(d,{weekday:'short'}) + '<br>' + nice(d,{day:'numeric'}) : nice(d,{day:'numeric',month:'numeric'})}</span>`).join('');
-  $('bars').querySelectorAll('.col').forEach(c => c.onclick = () => { selected = c.dataset.d; chart(); dayTable(); });
+  $('bars').querySelectorAll('.col').forEach(c => c.onclick = () => { selected = c.dataset.d; chart(); });
+  dayCard();
 }
 
-function dayTable() {
-  $('dayTitle').textContent = nice(selected, {weekday:'short', day:'numeric', month:'short'});
-  const t = dayTotal(selected) || 0;
-  const rows = DATA.devices.map(p => { const k = (byDay[selected] || {})[p] || 0;
-    return `<tr><td><a href="#">${esc(p)}</a></td><td>${f2(k)}</td><td>${cost(k)}</td><td>${t ? Math.round(k / t * 100) : 0}%<span class="share"><i style="width:${t ? k / t * 100 : 0}%"></i></span></td></tr>`; });
-  rows.push(`<tr><td><b>Total</b></td><td><b>${f2(t)}</b></td><td><b>${cost(t)}</b></td><td></td></tr>`);
-  $('dayRows').innerHTML = rows.join('');
-}
-
-function stats() {
-  const all = Object.keys(byDay).sort(), tot = sumWhere(() => true);
-  const days = all.length ? (D(today) - D(all[0])) / 864e5 + 1 : 0;
-  $('stats').innerHTML = [['kWh used', f2(tot)], ['Cost', cost(tot)], ['Days tracked', days], ['Plugs', DATA.devices.length]]
-    .map(([l,v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+function dayCard() {
+  const t = dayTotal(selected);
+  $('dayName').textContent = selected === today ? 'Today so far' : nice(selected, {weekday:'long', day:'numeric', month:'short'});
+  $('dayTot').innerHTML = f2(t) + '<small>kWh · ' + cost(t) + '</small>';
+  $('dayRows').innerHTML = DATA.devices.map(p => { const k = (byDay[selected] || {})[p] || 0;
+    return `<div class="row"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><b>${f2(k)}<small>${t ? Math.round(k / t * 100) : 0}%</small></b></div>`; }).join('');
 }
 
 function months() {
   const ms = [...new Set(Object.keys(byDay).map(d => d.slice(0,7)))].sort().reverse();
-  if (!ms.length) { $('monthTbl').textContent = 'No data yet.'; return; }
   const per = (m,p) => Object.keys(byDay).filter(d => d.startsWith(m)).reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0);
-  $('monthTbl').innerHTML = '<table><thead><tr><th>Month</th>' + DATA.devices.map(p => `<th>${esc(p)}</th>`).join('') + '<th>Total</th></tr></thead><tbody>' +
-    ms.map(m => { const t = sumWhere(d => d.startsWith(m)); return `<tr><td>${nice(m + '-01', {month:'short', year:'numeric'})}</td>` + DATA.devices.map(p => `<td>${f2(per(m,p))}</td>`).join('') + `<td><b>${f2(t)}</b><div class="meta" style="font-size:12px">${cost(t)}</div></td></tr>`; }).join('') + '</tbody></table>';
+  const tot = m => DATA.devices.reduce((a,p) => a + per(m,p), 0);
+  const max = Math.max(1, ...ms.map(tot));
+  $('key').innerHTML = DATA.devices.map(p => `<span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span>`).join('');
+  $('monthRows').innerHTML = ms.length ? ms.map(m => { const t = tot(m);
+    return `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}</div></div>
+      <div class="stack" style="width:${t / max * 100}%" title="${DATA.devices.map(p => esc(p) + ' ' + f2(per(m,p))).join(' · ')}">${DATA.devices.map(p => `<i style="width:${t ? per(m,p) / t * 100 : 0}%;background:${col(p)}"></i>`).join('')}</div>
+      <div class="n"><b>${f2(t)} kWh</b><small>${cost(t)}</small></div></div>`; }).join('') : '<div class="sub">No data yet.</div>';
 }
 
-function renderAll() { index(); chips(); chart(); dayTable(); stats(); months(); }
+function renderAll() { index(); tiles(); chart(); months(); }
 renderAll();
 
-$('seg').querySelectorAll('button').forEach(b => b.onclick = () => {
-  $('seg').querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
-  span = +b.dataset.d; chart();
-});
-$('projBtn').onclick = e => { e.stopPropagation(); const m = $('projMenu'); m.hidden = !m.hidden; $('projBtn').setAttribute('aria-expanded', !m.hidden); };
-document.addEventListener('click', () => { $('projMenu').hidden = true; $('projBtn').setAttribute('aria-expanded', 'false'); });
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('tabs').querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); span = +b.dataset.d; chart(); });
+$('pickBtn').onclick = e => { e.stopPropagation(); const l = $('pickList'); l.hidden = !l.hidden; $('pickBtn').setAttribute('aria-expanded', !l.hidden); };
+document.addEventListener('click', () => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); });
 
 // ---- live: asks the Cloudflare worker for each plug's reading every 10 seconds ----
 if (LIVE_URL && !LIVE_URL.startsWith('__')) {
-  $('live').hidden = false;
   let last = null;
   const poll = async () => {
     if (document.hidden) return;
@@ -263,23 +232,22 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
       const readings = j.plugs || {'Site Office': j};
       last = Date.now();
       const names = [...new Set([...DATA.devices, ...Object.keys(readings)])];
-      const w = names.reduce((a,n) => a + (readings[n]?.ok ? readings[n].power_w || 0 : 0), 0);
-      const max = 2400 * names.length;
-      $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:1}) + ' <small>W · ≈ $' + (w / 1000 * DATA.rate / 100).toFixed(3) + '/hr</small>';
-      $('bar').style.width = Math.min(100, w / max * 100) + '%';
-      $('bar').style.background = w < 500 * names.length ? 'var(--ok)' : w < 1500 * names.length ? '#e2873a' : '#d64545';
+      const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
+      const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
+      $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
+      $('rate').textContent = 'About $' + (w / 1000 * DATA.rate / 100).toFixed(2) + ' an hour at this rate';
       $('plugs').innerHTML = names.map(n => { const r = readings[n];
-        const v = !r ? 'not linked yet' : !r.ok ? 'no reading' : r.on === false ? 'switched off' : (r.power_w ?? 0).toLocaleString('en-AU', {maximumFractionDigits:1}) + ' W';
-        return `<div class="plug"><span>${esc(n)}</span><span>${v}</span></div>`; }).join('');
-      $('dot').className = 'dot live';
+        const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
+        return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
+      $('dot').className = 'dot on';
     } catch (e) { $('dot').className = 'dot err'; $('ago').textContent = 'offline'; }
   };
-  setInterval(() => { if (last) { const s = Math.round((Date.now() - last) / 1000); $('ago').textContent = s < 2 ? 'live · just now' : 'live · ' + s + 's ago'; } }, 1000);
+  setInterval(() => { if (last) { const s = Math.round((Date.now() - last) / 1000); $('ago').textContent = s < 2 ? 'live' : 'live · ' + s + 's ago'; } }, 1000);
   poll(); setInterval(poll, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
-}
+} else { $('ago').textContent = 'not set up'; }
 
-// ---- upload old data from a CSV (date + kWh, optional plug name); kept in this browser only ----
+// ---- add old data from a CSV (date + kWh, optional plug name); kept in this browser only ----
 {
   const KEY = 'energyUploadedDaily', msg = $('uploadMsg');
   const toISO = s => { s = (s || '').trim(); let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return m[1] + '-' + m[2].padStart(2,'0') + '-' + m[3].padStart(2,'0');
@@ -304,8 +272,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     return {added, kept}; };
   let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   if (Object.keys(stored).length && merge(stored).added) renderAll();
-  const open = e => { e && e.preventDefault(); $('uploadFile').click(); };
-  $('uploadBtn').onclick = open; $('navUpload').onclick = open;
+  $('uploadBtn').onclick = () => $('uploadFile').click();
   $('uploadFile').onchange = async () => {
     const f = $('uploadFile').files[0]; if (!f) return;
     const map = parse(await f.text()); msg.hidden = false;
