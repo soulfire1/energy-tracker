@@ -52,6 +52,18 @@ def main():
     if getattr(cloud, "error", None):
         sys.exit(f"Could not connect to Tuya Cloud: {cloud.error}")
 
+    # Diagnostics: list the plugs this Tuya project can see, so wrong IDs or unlinked plugs are obvious
+    seen_devs = cloud.getdevices(verbose=False)
+    if isinstance(seen_devs, list):
+        print(f"This Tuya project can see {len(seen_devs)} device(s):")
+        for d in seen_devs:
+            print(f"   {d.get('name')}  ->  {d.get('id')}")
+    else:
+        print(f"Could not list devices: {seen_devs}")
+    for name, dev in devices():
+        st = cloud.getstatus(dev)
+        print(f"[{name}] {dev} status check: {'OK' if st and st.get('success') else st}")
+
     rows, seen = load_existing()
     added = 0
     for name, dev in devices():
