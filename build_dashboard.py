@@ -16,6 +16,17 @@ if os.path.exists(path):
             devices.add(r["device"])
             daily[(r["device"], d)] = daily.get((r["device"], d), 0) + float(r["kwh"])
 
+# Older days typed in from the Grid Connect app / handbook (data/history_import.csv).
+# The tracker's own readings win: an imported day is added on top only for days marked as partial.
+imp = os.path.join(HERE, "data", "history_import.csv")
+if os.path.exists(imp):
+    with open(imp, newline="") as f:
+        for r in csv.DictReader(f):
+            k = (r["device"], r["date"])
+            devices.add(r["device"])
+            if k not in daily or "already logged" in r.get("source", ""):
+                daily[k] = daily.get(k, 0) + float(r["kwh"])
+
 payload = {
     "devices": sorted(devices),
     "daily": [{"device": k[0], "date": k[1], "kwh": round(v, 4)} for k, v in sorted(daily.items())],
