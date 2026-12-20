@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Energy Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f7f5; --card:#fff;
+          --a:#2f6fdf; --b:#e2873a; --c:#3a9e6f; --d:#9b59b6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceff4; --muted:#9aa3b2; --line:#2c3340; --bg:#14181f; --card:#1c222b; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:960px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:18px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .tile .l { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .tile .v { font-size:26px; font-weight:650; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .tile .v small { font-size:13px; font-weight:500; color:var(--muted); }
+  .tile .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .controls { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .controls button { border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:16px; padding:4px 12px; font-size:13px; cursor:pointer; }
+  .controls button.on { background:var(--ink); color:var(--card); }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:7px 6px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; }
+  .empty { color:var(--muted); padding:30px 0; text-align:center; }
+  .chartbox { position:relative; height:280px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Site Energy Tracker</h1>
+  <div class="sub" id="sub"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card">
+    <h2>Daily use (kWh)</h2>
+    <div class="controls" id="range">
+      <button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button>
+    </div>
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>By month</h2>
+    <div id="months"></div>
+  </div>
+</main>
+<script>
+const DATA = __DATA__;
+const COLORS = ['#2f6fdf','#e2873a','#3a9e6f','#9b59b6','#c0392b','#16a085'];
+const fmt = n => n.toLocaleString('en-AU',{minimumFractionDigits:2, maximumFractionDigits:2});
+const money = kwh => '$' + (kwh * DATA.rate / 100).toFixed(2);
+
+function melDate(d) { return new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne'}).format(d); }
+const today = melDate(new Date());
+const t = new Date(today + 'T00:00:00Z');
+const dow = (t.getUTCDay() + 6) % 7; // Monday = 0
+const weekStart = new Date(t); weekStart.setUTCDate(t.getUTCDate() - dow);
+const weekStartStr = weekStart.toISOString().slice(0,10);
+const monthStr = today.slice(0,7);
+
+function sum(filter) { return DATA.daily.filter(filter).reduce((a,r)=>a+r.kwh,0); }
+
+document.getElementById('sub').textContent =
+  'Last updated ' + DATA.updated + ' · ' + DATA.devices.length + ' plug' + (DATA.devices.length===1?'':'s') +
+  ' · cost at ' + DATA.rate + 'c/kWh';
+
+const tiles = [
+  ['Today', r => r.date === today],
+  ['This week', r => r.date >= weekStartStr],
+  ['This month', r => r.date.startsWith(monthStr)],
+  ['To date', r => true],
+];
+const tilesEl = document.getElementById('tiles');
+if (!DATA.daily.length) {
+  tilesEl.innerHTML = '<div class="tile" style="grid-column:1/-1"><div class="empty">No readings yet. They will appear after the first scheduled run.</div></div>';
+} else {
+  tilesEl.innerHTML = tiles.map(([label, f]) => {
+    const total = sum(f);
+    const split = DATA.devices.map(d => d + ' ' + fmt(sum(r => f(r) && r.device === d))).join(' · ');
+    return `<div class="tile"><div class="l">${label}</div><div class="v">${fmt(total)} <small>kWh</small></div><div class="s">${money(total)} · ${split}</div></div>`;
+  }).join('');
+}
+
+// daily chart
+let chart;
+function draw(days) {
+  const dates = [...new Set(DATA.daily.map(r => r.date))].sort();
+  let shown = dates;
+  if (days) {
+    const from = new Date(t); from.setUTCDate(t.getUTCDate() - days + 1);
+    const fromStr = from.toISOString().slice(0,10);
+    shown = [];
+    for (let d = new Date(from); d <= t; d.setUTCDate(d.getUTCDate()+1)) shown.push(d.toISOString().slice(0,10));
+    shown = shown.filter(x => x >= fromStr);
+  }
+  const lookup = {}; DATA.daily.forEach(r => lookup[r.device+'|'+r.date] = r.kwh);
+  const datasets = DATA.devices.map((d,i) => ({
+    label: d, data: shown.map(x => lookup[d+'|'+x] || 0), backgroundColor: COLORS[i % COLORS.length], borderRadius: 2,
+  }));
+  const labels = shown.map(x => { const [y,m,dd] = x.split('-'); return dd + '/' + m; });
+  if (chart) chart.destroy();
+  const ink = getComputedStyle(document.body).color;
+  chart = new Chart(document.getElementById('chart'), {
+    type: 'bar', data: { labels, datasets },
+    options: { maintainAspectRatio:false, responsive:true,
+      scales: { x:{stacked:true, ticks:{color:ink, maxRotation:0, autoSkip:true}, grid:{display:false}},
+                y:{stacked:true, ticks:{color:ink}, title:{display:true, text:'kWh', color:ink}} },
+      plugins: { legend:{labels:{color:ink}},
+        tooltip:{callbacks:{footer: items => 'Total ' + fmt(items.reduce((a,i)=>a+i.parsed.y,0)) + ' kWh'}} } }
+  });
+}
+document.querySelectorAll('#range button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#range button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); draw(+b.dataset.d);
+});
+if (DATA.daily.length) draw(30);
+
+// monthly table
+const months = [...new Set(DATA.daily.map(r => r.date.slice(0,7)))].sort().reverse();
+const mEl = document.getElementById('months');
+if (!months.length) { mEl.innerHTML = '<div class="empty">No data yet.</div>'; }
+else {
+  const name = m => new Date(m+'-01T00:00:00').toLocaleDateString('en-AU',{month:'short', year:'numeric'});
+  let h = '<table><tr><th>Month</th>' + DATA.devices.map(d=>`<th>${d}</th>`).join('') + '<th>Total</th><th>Cost</th></tr>';
+  months.forEach(m => {
+    const tot = sum(r => r.date.startsWith(m));
+    h += `<tr><td>${name(m)}</td>` + DATA.devices.map(d => `<td>${fmt(sum(r => r.date.startsWith(m) && r.device===d))}</td>`).join('') +
+         `<td><b>${fmt(tot)}</b></td><td>${money(tot)}</td></tr>`;
+  });
+  mEl.innerHTML = h + '</table>';
+}
+</script>
+</body>
+</html>
