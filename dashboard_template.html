@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site Energy Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme]{color-scheme:light;
   --bg:#fff;--card:#fff;--ink:#141a24;--muted:#667085;
   --line:#e6e9ef;--soft:#f2f5fa;--blue:#2f6fdf;--blue2:#dbe6fb;
   --amber:#f29d38;--green:#1f9d63;--red:#d64545}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+body{margin:0;font-feature-settings:"tnum" 0,"cv11" 1;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
 .ico{width:18px;height:18px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -23,7 +23,7 @@ button{font:inherit;color:inherit}
 <style>
 .top{position:sticky;top:0;z-index:4;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
 .bolt{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
 .pick{position:relative}
 .pickbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;max-width:100%}
@@ -50,7 +50,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <style>
 main{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
 .hi{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}
-h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015em}
 .sub{color:var(--muted)}
 .msg{background:var(--blue2);border-radius:12px;padding:10px 14px;margin-bottom:14px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
@@ -61,7 +61,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02e
 .live{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500}
 .dot{width:8px;height:8px;border-radius:50%;background:#5ef0a5}.dot.on{animation:p 1.6s infinite}.dot.err{background:#ffb4b4}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(94,240,165,.6)}70%{box-shadow:0 0 0 8px rgba(94,240,165,0)}100%{box-shadow:none}}
-.watts{font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.watts{font-size:64px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:18px 0 4px;font-variant-numeric:tabular-nums}
 .watts small{font-size:20px;font-weight:600;opacity:.8;margin-left:4px}
 .rate{opacity:.85}
 .plugs{display:grid;gap:10px;margin-top:20px}
@@ -71,7 +71,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02e
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .tile .l{color:var(--muted);font-weight:600;font-size:14px}
-.tile .v{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.tile .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
+.tile .v{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.tile .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
 .tile .s{font-size:13px;color:var(--muted);margin-top:2px}
 .up1{color:var(--red);font-weight:700}.dn1{color:var(--green);font-weight:700}
 </style>
@@ -106,7 +106,7 @@ h2{font-size:19px;margin:0;font-weight:700}
 .col:hover .tip{display:block}
 .day{background:var(--soft);border-radius:16px;padding:16px}
 .day .d{color:var(--muted);font-weight:600}
-.day .t{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.day .t small{font-size:14px;color:var(--muted);font-weight:600;margin-left:3px}
+.day .t{font-size:32px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.day .t small{font-size:14px;color:var(--muted);font-weight:600;margin-left:3px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row span{display:flex;align-items:center;gap:8px}.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .row b{font-variant-numeric:tabular-nums}.row small{color:var(--muted);font-weight:500;margin-left:6px}
