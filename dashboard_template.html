@@ -67,10 +67,10 @@
   <div class="sub" id="uploadMsg" hidden></div>
   <div class="sub" id="sub"></div>
   <div class="live" id="live" hidden>
-    <div class="top"><div class="l"><span class="dot" id="dot"></span>Site Office · live now</div><div class="l" id="ago"></div></div>
+    <div class="top"><div class="l"><span class="dot" id="dot"></span><span id="liveName">2570 - DPV Health Craigieburn</span></div><div class="l" id="ago"></div></div>
     <div class="w" id="watts">-- <small>W</small></div>
     <div class="meter"><div id="bar"></div></div>
-    <div class="s"><span id="detail"></span><span>0 to 2,400 W (plug max)</span></div>
+    <div class="s"><span id="detail"></span><span id="liveMax">0 to 2,400 W (plug max)</span></div>
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="card">
@@ -98,18 +98,20 @@ const LIVE_URL = "__LIVE_URL__";
   async function poll() {
     if (document.hidden) return;
     try {
-      const r = await fetch(LIVE_URL, { cache: 'no-store' });
-      const j = await r.json();
+      const res = await fetch(LIVE_URL, { cache: 'no-store' });
+      const j = await res.json();
       if (!j.ok) throw new Error(j.error);
+      // newer worker sends every plug; the older one sent Site Office only
+      const readings = j.plugs || { 'Site Office': j };
+      const projSel = document.getElementById('project');
+      if (projSel) el('liveName').textContent = projSel.options[projSel.selectedIndex].text;
       last = Date.now();
-      const w = j.power_w ?? 0;
+      const plugs = DATA.devices.length || 1, max = 2400 * plugs;
+      const w = Object.values(readings).reduce((a, r) => a + (r.ok ? (r.power_w ?? 0) : 0), 0);
+      el('liveMax').textContent = '0 to ' + max.toLocaleString('en-AU') + ' W (' + plugs + ' plug' + (plugs === 1 ? '' : 's') + ' max)';
       el('watts').innerHTML = w.toLocaleString('en-AU', { maximumFractionDigits: 1 }) + ' <small>W</small>';
-      el('bar').style.clipPath = 'inset(0 ' + (100 - Math.min(100, w / 2400 * 100)) + '% 0 0 round 6px)';
-      const bits = [];
-      if (j.on === false) bits.push('Plug switched off');
-      if (j.voltage_v != null) bits.push(j.voltage_v.toFixed(1) + ' V');
-      if (j.current_ma != null) bits.push(Math.round(j.current_ma) + ' mA');
-      el('detail').textContent = bits.join(' · ');
+      el('bar').style.clipPath = 'inset(0 ' + (100 - Math.min(100, w / max * 100)) + '% 0 0 round 6px)';
+      el('detail').textContent = DATA.devices.map(d => { const r = readings[d]; if (!r) return d + ': not linked yet'; if (!r.ok) return d + ': no reading'; if (r.on === false) return d + ': switched off'; return d + ': ' + (r.power_w ?? 0).toLocaleString('en-AU', { maximumFractionDigits: 1 }) + ' W'; }).join(' · ');
       el('dot').className = 'dot on';
     } catch (e) {
       el('dot').className = 'dot err';
