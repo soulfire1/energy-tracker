@@ -25,5 +25,5 @@ payload = {
 tpl = open(os.path.join(HERE, "dashboard_template.html")).read()
 os.makedirs(os.path.join(HERE, "docs"), exist_ok=True)
 with open(os.path.join(HERE, "docs", "index.html"), "w") as f:
-    f.write(tpl.replace("__DATA__", json.dumps(payload)))
+    f.write(tpl.replace("__DATA__", json.dumps(payload)).replace("__LIVE_URL__", os.environ.get("LIVE_URL", "")))
 print("Dashboard written:", len(payload["daily"]), "device-days")

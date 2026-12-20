@@ -32,6 +32,7 @@ jobs:
       - name: Build dashboard
         env:
           RATE_C_PER_KWH: "30"   # your electricity rate in cents per kWh
+          LIVE_URL: "https://YOUR-WORKER.workers.dev"   # paste your Cloudflare worker link here
         run: python build_dashboard.py
       - name: Save readings
         run: |
