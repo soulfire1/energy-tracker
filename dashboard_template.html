@@ -12,6 +12,7 @@
   --line:#e6e9ef;--soft:#f2f5fa;--blue:#2f6fdf;--blue2:#dbe6fb;
   --amber:#f29d38;--green:#1f9d63;--red:#d64545}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
 body{margin:0;font-feature-settings:"tnum" 0,"cv11" 1;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
 .ico{width:18px;height:18px;flex:none}
@@ -35,7 +36,8 @@ button{font:inherit;color:inherit}
 .up{margin-left:auto;display:flex;align-items:center;gap:8px;border:0;background:var(--ink);color:var(--card);border-radius:999px;padding:9px 16px;cursor:pointer;min-height:40px;font-weight:600;white-space:nowrap}
 .up:hover{opacity:.9}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(max-width:640px){.brand{display:none}.up span{display:none}.up{padding:9px 12px}}
+@media(max-width:640px){.brand{display:none}}
+.addold{display:flex;flex-direction:column;align-items:center;margin-top:20px}.addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
 </style>
 <div class="top"><div class="in">
   <div class="brand"><span>Site Energy</span></div>
@@ -43,8 +45,6 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
     <button class="pickbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="no">2570</span><b>DPV Health Craigieburn</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="list" id="pickList" hidden><button aria-current="true"><b>2570 · DPV Health Craigieburn</b><small id="pickPlugs"></small></button></div>
   </div>
-  <button class="up" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Add old data</span></button>
-  <input type="file" id="uploadFile" accept=".csv,text/csv" hidden>
 </div></div>
 
 <style>
@@ -52,11 +52,15 @@ main{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
 .hi{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}
 h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015em}
 .sub{color:var(--muted)}
+.wx{text-align:right}.wxv{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:2px}.wxv b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.wxv .sub{font-size:14px}
+@media(max-width:640px){.wx{text-align:left}.wxv{justify-content:flex-start}}
 .msg{background:var(--blue2);border-radius:12px;padding:10px 14px;margin-bottom:14px}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-.now{background:linear-gradient(160deg,var(--blue),#1d4fb0);color:#fff;border:0}
+.now{background:linear-gradient(160deg,var(--blue),#1d4fb0);color:#fff;border:0;border-radius:0;margin-inline:calc(50% - 50vw + 8px);padding:24px max(20px,calc(50vw - 578px))}
+@media(max-width:860px){.now{margin-inline:-20px;padding-inline:20px}}
+.now .plugs{max-width:620px}
+@media(min-width:861px){.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);column-gap:40px;align-items:center}.now .lab{grid-column:1/-1}.now .plugs{grid-column:2;grid-row:2/4;margin-top:0;width:100%;align-self:end;padding-bottom:4px}}
 .now .lab{display:flex;justify-content:space-between;align-items:center;font-weight:600;opacity:.92}
 .live{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500}
 .dot{width:8px;height:8px;border-radius:50%;background:#5ef0a5}.dot.on{animation:p 1.6s infinite}.dot.err{background:#ffb4b4}
@@ -68,21 +72,21 @@ h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015e
 .pl{display:grid;grid-template-columns:110px minmax(0,1fr) 72px;align-items:center;gap:10px;font-size:14px}
 .pl .tr{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}.pl .tr i{display:block;height:100%;background:#fff;border-radius:5px;transition:width .8s}
 .pl b{text-align:right;font-variant-numeric:tabular-nums}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--soft);border:0;border-radius:18px;padding:16px}
 .tile .l{color:var(--muted);font-weight:600;font-size:14px}
 .tile .v{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.tile .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
 .tile .s{font-size:13px;color:var(--muted);margin-top:2px}
 .up1{color:var(--red);font-weight:700}.dn1{color:var(--green);font-weight:700}
 </style>
 <main>
-  <div class="hi"><div><h1>How much power the site is using</h1></div><div class="sub" id="when"></div></div>
-  <div class="msg" id="uploadMsg" hidden></div>
+  <div class="hi"><div><h1>Energy Tracking</h1></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
   <section class="hero">
     <div class="card now" id="nowCard">
-      <div class="lab"><span>Right now</span><span class="live"><span class="dot" id="dot"></span><span id="ago">waiting</span></span></div>
+      <div class="lab"><span>2570 - DPV Health Craigieburn</span><span class="live"><span class="dot" id="dot"></span><span id="ago">waiting</span></span></div>
       <div class="watts" id="watts">-- <small>W</small></div>
-      <div class="rate" id="rate">Live reading from each plug, every 10 seconds</div>
+      <div class="rate" id="rate">Site Office, Kitchen</div>
       <div class="plugs" id="plugs"></div>
     </div>
     <div class="tiles" id="tiles"></div>
@@ -133,6 +137,11 @@ h2{font-size:19px;margin:0;font-weight:700}
     <div class="ch"><h2>Month by month</h2><div class="key" id="key"></div></div>
     <div id="monthRows"></div>
   </section>
+  <div class="addold">
+    <div class="msg" id="uploadMsg" hidden></div>
+    <button class="up" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Add old data</span></button>
+    <input type="file" id="uploadFile" accept=".csv,text/csv" hidden>
+  </div>
   <div class="foot" id="foot"></div>
 </main>
 
@@ -244,6 +253,16 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   poll(); setInterval(poll, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 } else { $('ago').textContent = 'not set up'; }
+
+// ---- weather for 270 Craigieburn Rd, Craigieburn VIC 3064 (Open-Meteo, no key needed) ----
+{
+  const WX = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=-37.594&longitude=144.927&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Australia%2FMelbourne&forecast_days=1';
+  const show = j => { const c = j.current, d = j.daily;
+    $('wx').innerHTML = `<b>${Math.round(c.temperature_2m)}°</b><span>${WX[c.weather_code] || 'Mixed'}</span><span class="sub">H ${Math.round(d.temperature_2m_max[0])}° · L ${Math.round(d.temperature_2m_min[0])}° · Rain ${d.precipitation_probability_max[0] ?? 0}% · Wind ${Math.round(c.wind_speed_10m)} km/h</span>`; };
+  const load = () => fetch(url).then(r => r.json()).then(show).catch(() => { $('wx').innerHTML = '<span class="sub">Weather unavailable</span>'; });
+  load(); setInterval(load, 15 * 60 * 1000);
+}
 
 // ---- add old data from a CSV (date + kWh, optional plug name); kept in this browser only ----
 {
