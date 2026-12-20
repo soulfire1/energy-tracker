@@ -7,11 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#f3f5f9,#0f1218);--card:light-dark(#fff,#181c24);--ink:light-dark(#141a24,#e9edf4);--muted:light-dark(#667085,#98a2b3);
-  --line:light-dark(#e6e9ef,#262c37);--soft:light-dark(#eef2f8,#1f2530);--blue:#2f6fdf;--blue2:light-dark(#dbe6fb,#22345a);
+:root,:root[data-theme]{color-scheme:light;
+  --bg:#fff;--card:#fff;--ink:#141a24;--muted:#667085;
+  --line:#e6e9ef;--soft:#f2f5fa;--blue:#2f6fdf;--blue2:#dbe6fb;
   --amber:#f29d38;--green:#1f9d63;--red:#d64545}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
@@ -22,7 +21,7 @@ button{font:inherit;color:inherit}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:4;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}
 .bolt{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
@@ -36,10 +35,10 @@ button{font:inherit;color:inherit}
 .up{margin-left:auto;display:flex;align-items:center;gap:8px;border:0;background:var(--ink);color:var(--card);border-radius:999px;padding:9px 16px;cursor:pointer;min-height:40px;font-weight:600;white-space:nowrap}
 .up:hover{opacity:.9}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(max-width:640px){.brand span{display:none}.up span{display:none}.up{padding:9px 12px}}
+@media(max-width:640px){.brand{display:none}.up span{display:none}.up{padding:9px 12px}}
 </style>
 <div class="top"><div class="in">
-  <div class="brand"><div class="bolt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><span>Site Energy</span></div>
+  <div class="brand"><span>Site Energy</span></div>
   <div class="pick">
     <button class="pickbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="no">2570</span><b>DPV Health Craigieburn</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="list" id="pickList" hidden><button aria-current="true"><b>2570 · DPV Health Craigieburn</b><small id="pickPlugs"></small></button></div>
@@ -170,10 +169,10 @@ function tiles() {
     ['This month', sumRange(ms, today), vs(sumRange(ms, today), sumRange(lm, lmSame), 'last month so far')],
     ['To date', sumRange(first, today), 'Since ' + nice(first, {day:'numeric', month:'short'})],
   ];
-  $('tiles').innerHTML = t.map(([l,v,s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${f2(v)}<small>kWh</small></div><div class="s">${cost(v)} · ${s}</div></div>`).join('');
+  $('tiles').innerHTML = t.map(([l,v,s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${f2(v)}<small>kWh</small></div><div class="s">${s}</div></div>`).join('');
   $('when').textContent = nice(today, {weekday:'long', day:'numeric', month:'long'}) + ' · Craigieburn';
   $('pickPlugs').textContent = DATA.devices.join(' · ');
-  $('foot').textContent = 'Daily totals updated ' + DATA.updated + ' · cost at ' + DATA.rate + 'c per kWh';
+  $('foot').textContent = 'Daily totals updated ' + DATA.updated;
 }
 
 function chart() {
@@ -195,7 +194,7 @@ function chart() {
 function dayCard() {
   const t = dayTotal(selected);
   $('dayName').textContent = selected === today ? 'Today so far' : nice(selected, {weekday:'long', day:'numeric', month:'short'});
-  $('dayTot').innerHTML = f2(t) + '<small>kWh · ' + cost(t) + '</small>';
+  $('dayTot').innerHTML = f2(t) + '<small>kWh</small>';
   $('dayRows').innerHTML = DATA.devices.map(p => { const k = (byDay[selected] || {})[p] || 0;
     return `<div class="row"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><b>${f2(k)}<small>${t ? Math.round(k / t * 100) : 0}%</small></b></div>`; }).join('');
 }
@@ -209,7 +208,7 @@ function months() {
   $('monthRows').innerHTML = ms.length ? ms.map(m => { const t = tot(m);
     return `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}</div></div>
       <div class="stack" style="width:${t / max * 100}%" title="${DATA.devices.map(p => esc(p) + ' ' + f2(per(m,p))).join(' · ')}">${DATA.devices.map(p => `<i style="width:${t ? per(m,p) / t * 100 : 0}%;background:${col(p)}"></i>`).join('')}</div>
-      <div class="n"><b>${f2(t)} kWh</b><small>${cost(t)}</small></div></div>`; }).join('') : '<div class="sub">No data yet.</div>';
+      <div class="n"><b>${f2(t)} kWh</b></div></div>`; }).join('') : '<div class="sub">No data yet.</div>';
 }
 
 function renderAll() { index(); tiles(); chart(); months(); }
@@ -235,7 +234,6 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
       const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
       const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
       $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
-      $('rate').textContent = 'About $' + (w / 1000 * DATA.rate / 100).toFixed(2) + ' an hour at this rate';
       $('plugs').innerHTML = names.map(n => { const r = readings[n];
         const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
         return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
