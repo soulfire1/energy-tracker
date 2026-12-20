@@ -6,18 +6,25 @@
 <title>Site Energy Tracker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root { --ink:#1d2433; --muted:#6b7280; --line:#e5e7eb; --bg:#f7f7f5; --card:#fff;
+  :root { --ink:#1d2433; --muted:#6b7280; --line:#e5e7eb; --bg:#fff; --card:#fff;
           --a:#2f6fdf; --b:#e2873a; --c:#3a9e6f; --d:#9b59b6; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink:#eceff4; --muted:#9aa3b2; --line:#2c3340; --bg:#14181f; --card:#1c222b; }
-  }
+  :root { color-scheme:light !important; }
+  html { background:#fff; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:960px; margin:0 auto; padding:20px 16px 40px; }
-  h1 { font-size:22px; margin:0 0 2px; }
+  h1 { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:22px; margin:0 0 2px; padding-bottom:14px; border-bottom:1px solid var(--line); }
   .sub { color:var(--muted); font-size:13px; margin-bottom:18px; }
+  .project { display:block; margin:16px 0 10px; font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:#eef3fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232f6fdf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center; border:1.5px solid #c9d8f6; border-radius:999px; padding:9px 42px 9px 18px; max-width:100%; cursor:pointer; -webkit-appearance:none; appearance:none; box-shadow:0 2px 8px rgba(47,111,223,.12); transition:box-shadow .2s, border-color .2s, transform .15s; }
+  .bar-row { display:flex; align-items:center; gap:10px; margin:16px 0 10px; flex-wrap:wrap; }
+  .bar-row .project { margin:0; }
+  .upload { flex:none; margin-left:auto; width:38px; height:38px; border-radius:50%; border:none; background:transparent; color:var(--a); display:grid; place-items:center; cursor:pointer; padding:0; box-shadow:none; transition:box-shadow .2s, border-color .2s, transform .15s; }
+  .upload:hover { background:#eef3fd; transform:translateY(-1px); }
+  .upload:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(47,111,223,.25); }
+  .project:hover { border-color:var(--a); box-shadow:0 4px 14px rgba(47,111,223,.2); transform:translateY(-1px); }
+  .project:focus-visible { outline:none; border-color:var(--a); box-shadow:0 0 0 4px rgba(47,111,223,.2); }
   .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
-  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .tile { background:var(--card); border:none; border-radius:10px; padding:12px 14px; text-align:center; }
   .tile .l { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .tile .v { font-size:26px; font-weight:650; margin-top:4px; font-variant-numeric:tabular-nums; }
   .tile .v small { font-size:13px; font-weight:500; color:var(--muted); }
@@ -43,13 +50,21 @@
   .live .w { font-size:44px; font-weight:700; font-variant-numeric:tabular-nums; margin:6px 0 2px; }
   .live .w small { font-size:16px; font-weight:500; color:var(--muted); }
   .meter { height:10px; background:var(--line); border-radius:6px; overflow:hidden; margin:8px 0 6px; }
-  .meter div { height:100%; width:0; background:#3a9e6f; transition:width .8s ease, background .8s; }
+  .meter div { height:100%; width:100%; background:linear-gradient(90deg,#3a9e6f,#e2873a 55%,#d64545); clip-path:inset(0 100% 0 0 round 6px); transition:clip-path .8s ease; }
   .live .s { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Site Energy Tracker</h1>
+  <h1><span>Site Energy Tracker</span></h1>
+  <input type="file" id="uploadFile" accept=".csv,text/csv" hidden>
+  <div class="bar-row">
+  <select class="project" id="project" aria-label="Project">
+    <option value="2570" selected>2570 - DPV Health Craigieburn</option>
+  </select>
+  <button class="upload" id="uploadBtn" type="button" title="Upload old data (CSV)" aria-label="Upload old data"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
+  </div>
+  <div class="sub" id="uploadMsg" hidden></div>
   <div class="sub" id="sub"></div>
   <div class="live" id="live" hidden>
     <div class="top"><div class="l"><span class="dot" id="dot"></span>Site Office · live now</div><div class="l" id="ago"></div></div>
@@ -59,7 +74,7 @@
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="card">
-    <h2>Daily use (kWh)</h2>
+    <h2>2570 Consumption</h2>
     <div class="controls" id="range">
       <button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button><button data-d="0">All</button>
     </div>
@@ -89,13 +104,11 @@ const LIVE_URL = "__LIVE_URL__";
       last = Date.now();
       const w = j.power_w ?? 0;
       el('watts').innerHTML = w.toLocaleString('en-AU', { maximumFractionDigits: 1 }) + ' <small>W</small>';
-      el('bar').style.width = Math.min(100, w / 2400 * 100) + '%';
-      el('bar').style.background = w < 500 ? '#3a9e6f' : w < 1500 ? '#e2873a' : '#d64545';
+      el('bar').style.clipPath = 'inset(0 ' + (100 - Math.min(100, w / 2400 * 100)) + '% 0 0 round 6px)';
       const bits = [];
       if (j.on === false) bits.push('Plug switched off');
       if (j.voltage_v != null) bits.push(j.voltage_v.toFixed(1) + ' V');
       if (j.current_ma != null) bits.push(Math.round(j.current_ma) + ' mA');
-      bits.push('≈ $' + (w / 1000 * DATA.rate / 100).toFixed(3) + '/hr');
       el('detail').textContent = bits.join(' · ');
       el('dot').className = 'dot on';
     } catch (e) {
@@ -109,14 +122,14 @@ const LIVE_URL = "__LIVE_URL__";
   poll(); setInterval(poll, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 })();
-const COLORS = ['#2f6fdf','#e2873a','#3a9e6f','#9b59b6','#c0392b','#16a085'];
+const COLORS = ['#1d4ea6','#e2873a','#3a9e6f','#9b59b6','#c0392b','#16a085'];
 const fmt = n => n.toLocaleString('en-AU',{minimumFractionDigits:2, maximumFractionDigits:2});
 const money = kwh => '$' + (kwh * DATA.rate / 100).toFixed(2);
 
 function melDate(d) { return new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne'}).format(d); }
 const today = melDate(new Date());
 const t = new Date(today + 'T00:00:00Z');
-const dow = (t.getUTCDay() + 6) % 7; // Monday = 0
+const dow = t.getUTCDay(); // Sunday = 0 (weeks run Sunday to Saturday)
 const weekStart = new Date(t); weekStart.setUTCDate(t.getUTCDate() - dow);
 const weekStartStr = weekStart.toISOString().slice(0,10);
 const monthStr = today.slice(0,7);
@@ -124,8 +137,7 @@ const monthStr = today.slice(0,7);
 function sum(filter) { return DATA.daily.filter(filter).reduce((a,r)=>a+r.kwh,0); }
 
 document.getElementById('sub').textContent =
-  'Last updated ' + DATA.updated + ' · ' + DATA.devices.length + ' plug' + (DATA.devices.length===1?'':'s') +
-  ' · cost at ' + DATA.rate + 'c/kWh';
+  'Last updated ' + DATA.updated + ' · ' + DATA.devices.length + ' plug' + (DATA.devices.length===1?'':'s');
 
 const tiles = [
   ['Today', r => r.date === today],
@@ -133,16 +145,20 @@ const tiles = [
   ['This month', r => r.date.startsWith(monthStr)],
   ['To date', r => true],
 ];
+function renderTiles() {
 const tilesEl = document.getElementById('tiles');
 if (!DATA.daily.length) {
   tilesEl.innerHTML = '<div class="tile" style="grid-column:1/-1"><div class="empty">No readings yet. They will appear after the first scheduled run.</div></div>';
 } else {
   tilesEl.innerHTML = tiles.map(([label, f]) => {
     const total = sum(f);
-    const split = DATA.devices.map(d => d + ' ' + fmt(sum(r => f(r) && r.device === d))).join(' · ');
-    return `<div class="tile"><div class="l">${label}</div><div class="v">${fmt(total)} <small>kWh</small></div><div class="s">${money(total)} · ${split}</div></div>`;
+    const split = DATA.devices.join(' · ');
+    return `<div class="tile"><div class="l">${label}</div><div class="v">${fmt(total)} <small>kWh</small></div><div class="s">${split}</div></div>`;
   }).join('');
 }
+
+}
+renderTiles();
 
 // daily chart
 let chart;
@@ -157,8 +173,8 @@ function draw(days) {
     shown = shown.filter(x => x >= fromStr);
   }
   const lookup = {}; DATA.daily.forEach(r => lookup[r.device+'|'+r.date] = r.kwh);
-  const datasets = DATA.devices.map((d,i) => ({
-    label: d, data: shown.map(x => lookup[d+'|'+x] || 0), backgroundColor: COLORS[i % COLORS.length], borderRadius: 2,
+  const datasets = ['DPV Site Usage'].map(name => ({
+    label: name, data: shown.map(x => DATA.devices.reduce((a,d) => a + (lookup[d+'|'+x] || 0), 0)), backgroundColor: '#2f6fdf', borderRadius: 2,
   }));
   const labels = shown.map(x => { const [y,m,dd] = x.split('-'); return dd + '/' + m; });
   if (chart) chart.destroy();
@@ -169,7 +185,7 @@ function draw(days) {
       scales: { x:{stacked:true, ticks:{color:ink, maxRotation:0, autoSkip:true}, grid:{display:false}},
                 y:{stacked:true, ticks:{color:ink}, title:{display:true, text:'kWh', color:ink}} },
       plugins: { legend:{labels:{color:ink}},
-        tooltip:{callbacks:{footer: items => 'Total ' + fmt(items.reduce((a,i)=>a+i.parsed.y,0)) + ' kWh'}} } }
+        tooltip:{callbacks:{label: i => 'DPV Site Usage ' + fmt(i.parsed.y) + ' kWh', afterBody: items => DATA.devices.map(d => d + ': ' + fmt(lookup[d+'|'+shown[items[0].dataIndex]] || 0) + ' kWh')}} } }
   });
 }
 document.querySelectorAll('#range button').forEach(b => b.onclick = () => {
@@ -179,19 +195,93 @@ document.querySelectorAll('#range button').forEach(b => b.onclick = () => {
 if (DATA.daily.length) draw(30);
 
 // monthly table
+function renderMonths() {
 const months = [...new Set(DATA.daily.map(r => r.date.slice(0,7)))].sort().reverse();
 const mEl = document.getElementById('months');
 if (!months.length) { mEl.innerHTML = '<div class="empty">No data yet.</div>'; }
 else {
   const name = m => new Date(m+'-01T00:00:00').toLocaleDateString('en-AU',{month:'short', year:'numeric'});
-  let h = '<table><tr><th>Month</th>' + DATA.devices.map(d=>`<th>${d}</th>`).join('') + '<th>Total</th><th>Cost</th></tr>';
+  let h = '<table><tr><th>Month</th>' + DATA.devices.map(d=>`<th>${d}</th>`).join('') + '<th>Total</th></tr>';
   months.forEach(m => {
     const tot = sum(r => r.date.startsWith(m));
     h += `<tr><td>${name(m)}</td>` + DATA.devices.map(d => `<td>${fmt(sum(r => r.date.startsWith(m) && r.device===d))}</td>`).join('') +
-         `<td><b>${fmt(tot)}</b></td><td>${money(tot)}</td></tr>`;
+         `<td><b>${fmt(tot)}</b></td></tr>`;
   });
   mEl.innerHTML = h + '</table>';
 }
+}
+renderMonths();
+
+// ---- upload old data from a CSV (date + kWh, optional plug name) ----
+(function () {
+  const btn = document.getElementById('uploadBtn'), inp = document.getElementById('uploadFile'), msg = document.getElementById('uploadMsg');
+  const KEY = 'energyUploadedDaily';
+  function toISO(s) {
+    s = (s || '').trim();
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + '-' + m[2].padStart(2,'0') + '-' + m[3].padStart(2,'0');
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return m[3] + '-' + m[2].padStart(2,'0') + '-' + m[1].padStart(2,'0');
+    return null;
+  }
+  function parse(text) {
+    const rows = text.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')));
+    if (!rows.length) return {};
+    let iD = -1, iK = -1, iN = -1;
+    const head = rows[0].map(h => h.toLowerCase());
+    if (!head.some(h => toISO(h))) {
+      iD = head.findIndex(h => /date|time|day/.test(h));
+      iK = head.findIndex(h => /kwh|energy|usage|use/.test(h));
+      iN = head.findIndex(h => /device|plug|name|site/.test(h));
+      rows.shift();
+    }
+    const out = {};
+    rows.forEach(r => {
+      const di = iD >= 0 ? iD : r.findIndex(c => toISO(c));
+      const date = di >= 0 ? toISO(r[di]) : null; if (!date) return;
+      let ki = iK;
+      if (ki < 0) for (let i = r.length - 1; i >= 0; i--) if (i !== di && r[i] !== '' && !isNaN(+r[i])) { ki = i; break; }
+      const kwh = parseFloat(r[ki]); if (!isFinite(kwh)) return;
+      let dev = iN >= 0 ? r[iN] : r.find((c, i) => i !== di && i !== ki && c && isNaN(+c) && !toISO(c));
+      dev = dev || DATA.devices[0] || 'Site Office';
+      const k = dev + '|' + date; out[k] = (out[k] || 0) + kwh;
+    });
+    return out;
+  }
+  function merge(map) {
+    let added = 0, kept = 0;
+    Object.entries(map).forEach(([k, kwh]) => {
+      const [dev, date] = k.split('|');
+      if (DATA.daily.some(r => r.device === dev && r.date === date)) { kept++; return; }
+      DATA.daily.push({ device: dev, date, kwh: Math.round(kwh * 1000) / 1000 });
+      if (!DATA.devices.includes(dev)) DATA.devices.push(dev);
+      added++;
+    });
+    DATA.daily.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    return { added, kept };
+  }
+  function refresh() {
+    document.getElementById('sub').textContent = 'Last updated ' + DATA.updated + ' · ' + DATA.devices.length + ' plug' + (DATA.devices.length === 1 ? '' : 's');
+    renderTiles(); renderMonths();
+    const on = document.querySelector('#range .on');
+    if (DATA.daily.length) draw(on ? +on.dataset.d : 30);
+  }
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  if (Object.keys(stored).length && merge(stored).added) refresh();
+  btn.onclick = () => inp.click();
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const map = parse(await f.text());
+    msg.hidden = false;
+    if (!Object.keys(map).length) { msg.textContent = 'Couldn\'t find dates and kWh in ' + f.name + '. Use a CSV with a date column and a kWh column.'; inp.value = ''; return; }
+    const { added, kept } = merge(map);
+    Object.assign(stored, map);
+    try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {}
+    msg.textContent = 'Added ' + added + ' day' + (added === 1 ? '' : 's') + ' from ' + f.name + (kept ? ' (' + kept + ' already logged were kept as they were)' : '') + '.';
+    refresh(); inp.value = '';
+  };
+})();
 </script>
 </body>
 </html>
