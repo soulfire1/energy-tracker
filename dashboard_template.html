@@ -228,8 +228,7 @@ $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
 $('pickBtn').onclick = e => { e.stopPropagation(); const l = $('pickList'); l.hidden = !l.hidden; $('pickBtn').setAttribute('aria-expanded', !l.hidden); };
 document.addEventListener('click', () => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); });
 
-// ---- live: plugs take turns. Every 5 seconds one plug is refreshed, so with two plugs
-// Site Office updates at 0s, 10s, 20s... and Kitchen at 5s, 15s, 25s... (each plug every 10 seconds) ----
+// ---- live: plugs take turns on a 5-second tick (Site Office every 10 s, Kitchen every 20 s) ----
 if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   let last = null, turn = 0;
   const readings = {};
@@ -255,9 +254,10 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   };
   setInterval(() => { if (last) { const s = Math.round((Date.now() - last) / 1000); $('ago').textContent = s < 2 ? 'live' : 'live · ' + s + 's ago'; } }, 1000);
   poll();                                                     // first load: every plug at once
-  const order = ['Site Office', ...DATA.devices.filter(n => n !== 'Site Office')];
-  turn = 1;                                                   // 0s: all plugs, 5s: Kitchen, 10s: Site Office, 15s: Kitchen ...
-  setInterval(() => poll(order[turn++ % order.length]), 5000);
+  // 5-second ticks in a 20-second cycle: Kitchen at 5s, Site Office at 10s, nothing at 15s, Site Office at 20s.
+  // So Site Office refreshes every 10 seconds and Kitchen every 20 (3 calls per 20 s instead of 4).
+  const cycle = ['Kitchen', 'Site Office', null, 'Site Office'];
+  setInterval(() => { const n = cycle[turn++ % cycle.length]; if (n) poll(n); }, 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 } else { $('ago').textContent = 'not set up'; }
 
