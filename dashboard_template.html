@@ -374,7 +374,7 @@ h2{font-size:19px;margin:0;font-weight:700}
     <div class="opts" style="margin:0 0 16px"><label><input type="checkbox" id="sOn"><span>Use a schedule<small>Power on during working hours only</small></span></label></div>
     <div class="fld">Days<div class="chips2" id="sDays"><button type="button" data-i="0">Mon</button><button type="button" data-i="1">Tue</button><button type="button" data-i="2">Wed</button><button type="button" data-i="3">Thu</button><button type="button" data-i="4">Fri</button><button type="button" data-i="5">Sat</button><button type="button" data-i="6">Sun</button></div></div>
     <div class="two fld"><div class="dl">On at<input type="time" id="sFrom" value="06:30"></div><div class="dl">Off at<input type="time" id="sTo" value="17:30"></div></div>
-    <div class="fld" id="sPinF">Control PIN<input type="password" id="sPin" autocomplete="off" inputmode="numeric" placeholder="Needed to change the plug" style="display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px"></div>
+    <div class="fld" id="sPinF">Control PIN<input type="password" id="sPin" name="ctl-pin" autocomplete="new-password" inputmode="numeric" placeholder="Needed to change the plug" style="display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px"></div>
     <div class="sumx" id="sNote"></div>
     <div class="mf" style="justify-content:space-between;flex-wrap:wrap"><span style="display:flex;gap:8px"><button class="up ghost" id="sNowOn" type="button">Turn on now</button><button class="up ghost" id="sNowOff" type="button">Turn off now</button></span><span style="display:flex;gap:10px"><button class="up ghost" id="schCancel" type="button">Cancel</button><button class="up" id="schGo" type="button">Save</button></span></div>
   </div>
@@ -591,14 +591,14 @@ $('devices').addEventListener('click', e => {
 document.addEventListener('click', e => { if (DM && !DM.contains(e.target)) closeDM(); });
 // ---- plug control through the Cloudflare worker (PIN protected) ----
 const CTRL = !!LIVE_URL && !LIVE_URL.startsWith('__');
-let PIN = ''; try { PIN = localStorage.getItem('energy-pin') || ''; } catch (e) {}
+let PIN = ''; try { localStorage.removeItem('energy-pin'); } catch (e) {}   // PIN is kept only while this page is open
 async function ctl(path, body) {
   const pin = $('sPin').value.trim() || PIN; if (!pin) { $('sPinF').hidden = false; $('sPin').focus(); throw new Error('enter the control PIN'); }
   const r = await fetch(LIVE_URL.replace(/\/$/, '') + '/' + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Pin': pin}, body: JSON.stringify(body)});
   let j = {}; try { j = await r.json(); } catch (e) {}
-  if (r.status === 401) { PIN = ''; try { localStorage.removeItem('energy-pin'); } catch (e) {} $('sPinF').hidden = false; throw new Error('wrong PIN'); }
+  if (r.status === 401) { PIN = ''; $('sPin').value = ''; $('sPinF').hidden = false; throw new Error('wrong PIN'); }
   if (!r.ok || !j.ok) throw new Error(j.error || 'the tracker could not reach Tuya');
-  PIN = pin; try { localStorage.setItem('energy-pin', pin); } catch (e) {} $('sPinF').hidden = true;
+  PIN = pin; $('sPinF').hidden = true;
   return j;
 }
 // read the schedules that are actually set on each plug in Tuya
