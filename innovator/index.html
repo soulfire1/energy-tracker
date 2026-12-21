@@ -189,7 +189,7 @@ footer img{height:12px;filter:invert(1);opacity:.6}
 <div class="toast" id="toast">🚁 Mission 02 is still in the hangar. Check back soon.</div>
 
 <script>
-document.getElementById('hero')?.addEventListener('selectstart', e => { if (e.target.closest && e.target.closest('.copy')) e.preventDefault(); });
+document.getElementById('hero')?.addEventListener('selectstart', e => { const t = e.target.nodeType === 3 ? e.target.parentElement : e.target; if (t && t.closest && t.closest('.copy')) e.preventDefault(); });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 (() => { const n = document.querySelector('nav'); const f = () => n.classList.toggle('scrolled', scrollY > 12); addEventListener('scroll', f, {passive:true}); f(); })();
 /* ---- reveal on scroll + count up + ring ---- */
