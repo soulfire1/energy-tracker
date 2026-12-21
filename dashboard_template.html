@@ -108,9 +108,10 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mf{display:flex;justify-content:flex-end;gap:10px}.mf .up{margin:0}
 #report{display:none}
 @media print{
-  @page{size:A4 portrait;margin:12mm}
+  @page{size:A4 portrait;margin:12mm 10mm}
   body>*:not(#report){display:none!important}
-  #report{display:block}
+  html,body{width:auto!important;min-width:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  #report{display:block;width:176mm!important;max-width:176mm;margin:0 auto!important;padding:0!important;overflow:visible}
   #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 #report{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);font-size:9pt;line-height:1.4;letter-spacing:0;font-variant-numeric:normal}
