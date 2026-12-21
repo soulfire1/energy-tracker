@@ -533,7 +533,7 @@ function activity() {
       <div><div class="l">${esc(SO)}, per day nobody was on site</div><div class="v">${f2(avg(off))}<small>kWh avg</small></div></div></div>
     ${(() => { const h = on.filter(HC); if (!h.length) return ''; const heads = h.reduce((a, d) => a + HC(d).all, 0), pk = h.filter(d => HC(d).peach), pHeads = pk.reduce((a, d) => a + HC(d).peach, 0), tot = h.reduce((a, d) => a + dayTotal(d), 0);
       return `<div class="ts" style="margin-top:10px"><div><div class="l">People on site, per working day</div><div class="v">${(heads / h.length).toFixed(1)}<small>avg</small></div></div><div><div class="l">Total use, per person per day</div><div class="v">${f2(tot / heads)}<small>kWh</small></div></div><div><div class="l">${esc(SO)}, per Peach staff day</div><div class="v">${pHeads ? f2(sum(pk) / pHeads) : '0.00'}<small>kWh</small></div></div></div>`; })()}
-    ${off.length ? `<div class="flag">On the ${off.length} days nobody was on site, the ${esc(SO)} used <b>${f2(idle)} kWh (${kg(idle)} kg CO₂-e)</b>, ${sum(days) ? Math.round(idle / sum(days) * 100) : 0}% of its use. That's power used with nobody there.</div>` : ''}
+    ${off.length ? `<div class="flag">On the ${off.length} days nobody was on site, the ${esc(SO)} used <b>${f2(idle)} kWh (${kg(idle)} kg CO₂-e)</b>, ${sum(days) ? Math.round(idle / sum(days) * 100) : 0}% of its use. That's wasted power, as the office isn't needed with nobody there. The Kitchen isn't counted, because its fridge has to stay on for the milk and food.</div>` : ''}
     ${check.length ? `<div class="chk"><h3>Worth checking</h3>${check.map(d => `<div class="row"><b>${nice(d, {weekday:'short', day:'numeric', month:'short'})}</b><span>${f2(so(d))} kWh, nobody on site</span></div>`).join('')}</div>` : ''}
     <div class="note">People on site from BuildPass sign-ons, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Hatched bars in Usage are days nobody was on site.</div>`;
 }
@@ -548,10 +548,10 @@ function openDay(d) {
   if (H) {
     const hr = [...Array(24)].map((_, i) => DATA.devices.map(p => (H[p] || [])[i] || 0)), mx = HMAX;   // same scale for every day
     const pk = hr.map(a => a.reduce((x, y) => x + y, 0)).reduce((b, v, i, arr) => v > arr[b] ? i : b, 0), lbl = i => (i % 12 || 12) + (i < 12 ? 'am' : 'pm');
-    const night = [...hr.slice(0, 6), ...hr.slice(19)].reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0);
+    const SO = DATA.devices.find(p => /office/i.test(p)), si = DATA.devices.indexOf(SO), night = SO ? [...hr.slice(0, 6), ...hr.slice(19)].reduce((a, r) => a + r[si], 0) : 0;
     html += `<div class="sub" style="font-size:11px;margin:10px 0 -8px">kWh per hour · scale 0 to ${HMAX.toFixed(2)}</div><div class="hrs" style="background:linear-gradient(var(--line,#e5e9f0),var(--line,#e5e9f0)) 0 0/100% 1px no-repeat,linear-gradient(var(--line,#e5e9f0),var(--line,#e5e9f0)) 0 50%/100% 1px no-repeat">${hr.map((a, i) => `<div class="h${i < 6 || i >= 19 ? ' off' : ''}" title="${lbl(i)}: ${a.map((v, j) => DATA.devices[j] + ' ' + v.toFixed(3)).join(', ')} kWh">${a.map((v, j) => `<i style="height:${v / mx * 100}%;background:${col(DATA.devices[j])}"></i>`).join('')}</div>`).join('')}</div>
       <div class="hrx"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
-      <div class="sub" style="font-size:13px;margin-bottom:10px">Busiest hour ${lbl(pk)}. Overnight (7pm to 6am, shaded) used ${f2(night)} kWh${tot ? ', ' + Math.round(night / tot * 100) + '% of the day' : ''}.</div>`;
+      <div class="sub" style="font-size:13px;margin-bottom:10px">Busiest hour ${lbl(pk)}.${SO ? ` ${esc(SO)} overnight (7pm to 6am, shaded): ${f2(night)} kWh${night > 0.05 ? ', wasted with nobody there' : ''}.` : ''} The Kitchen runs all night for the fridge, which is expected.</div>`;
   } else html += `<div class="sub" style="font-size:13px;margin:12px 0">Only the daily total was recorded for this day, so there's no hour-by-hour view. Hourly detail starts from 14 Dec.</div>`;
   html += DATA.devices.map(p => `<div class="row" style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#e5e9f0)"><span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${col(p)};margin-right:8px"></span>${esc(p)}</span><b>${f2(rec[p] || 0)} kWh</b></div>`).join('');
   $('dmBody').innerHTML = html; $('dayModal').hidden = false; $('dmX').focus();
@@ -844,7 +844,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const sSum = a => a.reduce((x, d) => x + so(d), 0), sAvg = a => a.length ? sSum(a) / a.length : 0, soTot = sSum(known);
     const activity = known.length ? `<div class="rc"><h3>Site activity</h3>
         <div class="ts"><div><b>${on.length} of ${known.length}</b><span>days with people on site</span></div><div><b>${f2(sAvg(on))} kWh</b><span>${esc(SO)}, per working day</span></div><div><b>${f2(sAvg(offD))} kWh</b><span>${esc(SO)}, per empty day</span></div></div>
-        ${offD.length ? `<div class="flag">On the ${offD.length} day${offD.length === 1 ? '' : 's'} nobody was on site, the ${esc(SO)} used <b>${f2(sSum(offD))} kWh (${kgs(sSum(offD))} kg CO₂-e)</b>, ${soTot ? Math.round(sSum(offD) / soTot * 100) : 0}% of its use.</div>` : ''}
+        ${offD.length ? `<div class="flag">On the ${offD.length} day${offD.length === 1 ? '' : 's'} nobody was on site, the ${esc(SO)} used <b>${f2(sSum(offD))} kWh (${kgs(sSum(offD))} kg CO₂-e)</b>, ${soTot ? Math.round(sSum(offD) / soTot * 100) : 0}% of its use. This is wasted power, as the office isn't needed with nobody there. The Kitchen isn't counted, because its fridge has to stay on.</div>` : ''}
         <div class="fac">Working days from BuildPass sign-ons. Hatched bars and greyed rows are days nobody was on site.</div></div>` : '';
     // day-by-day rows grouped into Sunday-to-Saturday weeks
     const cell = (a, p) => f2(a.reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0) * m);
