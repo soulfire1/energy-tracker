@@ -62,6 +62,18 @@ button{font:inherit;color:inherit}
 <body>
 
 <style>
+.menu{position:relative;flex:none}
+.burger{width:38px;height:38px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-content:center;gap:5px;cursor:pointer;transition:background .25s,border-color .25s}
+.burger:hover,.menu.open .burger{background:var(--soft);border-color:#d5dae3}
+.burger:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.burger i{display:block;width:18px;height:1.5px;border-radius:2px;background:currentColor;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.menu.open .burger i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}.menu.open .burger i:nth-child(2){opacity:0}.menu.open .burger i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.drop{position:absolute;top:calc(100% + 10px);left:0;z-index:40;min-width:230px;padding:8px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.14);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.2,1),visibility .3s}
+.menu.open .drop{opacity:1;visibility:visible;transform:none}
+.drop a,.drop button{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 12px;border-radius:10px;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;text-align:left;transition:background .2s}
+.drop a span,.drop button span{color:var(--muted)}
+.drop a:hover,.drop button:hover,.drop a:focus-visible,.drop button:focus-visible{background:var(--soft);outline:none}
+.drop hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .top{position:sticky;top:0;z-index:4;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
@@ -123,7 +135,17 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #report .rf{margin-top:10px;color:var(--muted);font-size:8pt;text-align:center}
 .addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
 </style>
-<div class="top"><div class="in">
+<div class="top" id="top"><div class="in">
+  <div class="menu" id="menu"><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drop"><i></i><i></i><i></i></button>
+    <div class="drop" id="drop" role="menu">
+      <a href="innovator/" role="menuitem">PEACH Innovator<span>Home</span></a>
+      <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
+      <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
+      <a href="#months" role="menuitem" data-m>Month by month</a>
+      <hr>
+      <button type="button" role="menuitem" data-click="uploadBtn">Upload data<span>CSV</span></button>
+      <button type="button" role="menuitem" data-click="expBtn">Export report<span>PDF / CSV</span></button>
+    </div></div>
   <div class="brand"><span>Energy Tracking</span></div>
   <div class="pick">
     <button class="pickbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="no">2570</span><b>DPV Health Craigieburn</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -582,6 +604,17 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
     draw(); wrap.append(cal); cal.querySelector('.on, .td, [data-d]:not(:disabled)')?.focus();
   };
 });
+
+// ---- three-line menu ----
+{
+  const menu = $('menu'), b = $('burger'), set = o => { menu.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+  b.addEventListener('click', e => { e.stopPropagation(); set(!menu.classList.contains('open')); });
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); b.focus(); } });
+  $('drop').querySelectorAll('[data-m]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); set(false);
+    const t = document.querySelector(a.getAttribute('href')); if (a.getAttribute('href') === '#top') scrollTo({top:0, behavior:'smooth'}); else if (t) scrollTo({top:t.getBoundingClientRect().top + scrollY - 80, behavior:'smooth'}); }));
+  $('drop').querySelectorAll('[data-click]').forEach(x => x.addEventListener('click', () => { set(false); $(x.dataset.click).click(); }));
+}
 }
 </script>
 </body>
