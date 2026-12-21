@@ -450,8 +450,9 @@ function dayCard() {
     if (!sp) pt = 'People on site: no BuildPass sign-ons loaded yet.';
     else { const inn = ds.filter(d => d >= sp[0] && d <= sp[1]);
       if (!inn.length) pt = 'No BuildPass sign-ons for these dates.';
-      else if (selected) pt = WORK.has(selected) ? 'People were working on site.' : 'Nobody was on site.';
-      else { const w = inn.filter(d => WORK.has(d)).length; pt = `People on site ${w} of ${inn.length} day${inn.length === 1 ? '' : 's'}.`; } }
+      else if (selected) pt = HC(selected) ? (HC(selected).all ? `${HC(selected).all} people on site (${HC(selected).peach} Peach staff).` : 'Nobody was on site.') : WORK.has(selected) ? 'People were working on site.' : 'Nobody was on site.';
+      else { const w = inn.filter(d => WORK.has(d)), h = w.filter(HC); const avg = h.length ? h.reduce((a, d) => a + HC(d).all, 0) / h.length : 0;
+        pt = `People on site ${w.length} of ${inn.length} day${inn.length === 1 ? '' : 's'}` + (h.length ? `, about ${avg.toFixed(0)} a day.` : '.'); } }
     $('dayPpl').textContent = pt; }
   $('dayRows').innerHTML = DATA.devices.map(p => { const k = per(p);
     return `<div class="row"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><b>${f2(k)}<small>${t ? Math.round(k / t * 100) : 0}%</small></b></div>`; }).join('');
@@ -497,12 +498,14 @@ DATA.workedDays = DATA.workedDays || [];
 const WORK = new Set(DATA.workedDays);
 const pSpan = () => { const a = [...WORK].sort(); return a.length ? [a[0], a[a.length - 1] > today ? a[a.length - 1] : today] : null; };
 const inSpan = d => { const sp = pSpan(); return !!sp && d >= sp[0] && d <= sp[1]; };
-const ppl = d => ({all: WORK.has(d) ? 1 : 0, peach: 0});
+DATA.people = DATA.people || {};                                         // date -> {all, peach} from BuildPass
+const HC = d => DATA.people[d];                                         // headcount, when known
+const ppl = d => HC(d) || {all: WORK.has(d) ? 1 : 0, peach: 0};
 // Victorian public holidays; outside sign-on data, weekends and these count as no one working
 const HOL = {'2026-11-03':'Melbourne Cup Day','2026-12-25':'Christmas Day','2026-12-26':'Boxing Day','2026-12-28':'Boxing Day (observed)','2027-01-01':"New Year's Day",'2027-01-26':'Australia Day'};
 const offWhy = d => inSpan(d) && !WORK.has(d) ? 'Nobody on site' : '';
 const isOff = d => !!offWhy(d);
-const onSite = d => inSpan(d) ? (WORK.has(d) ? '<br>People on site' : '<br>Nobody on site') : '';
+const onSite = d => !inSpan(d) ? '' : HC(d) ? (HC(d).all ? `<br>${HC(d).all} on site (${HC(d).peach} Peach)` : '<br>Nobody on site') : (WORK.has(d) ? '<br>People on site' : '<br>Nobody on site');
 function activity() {
   const sp = pSpan(), el = $('actBody'), SO = DATA.devices.find(p => /office/i.test(p)) || DATA.devices[0];
   if (!sp) { el.innerHTML = '<div class="sub">Upload a BuildPass sign-on export with Upload Data to see which days people were on site.</div>'; return; }
@@ -514,9 +517,11 @@ function activity() {
       <div><div class="l">Days with people on site</div><div class="v">${on.length}<small>of ${days.length} days</small></div></div>
       <div><div class="l">${esc(SO)}, per working day</div><div class="v">${f2(avg(on))}<small>kWh avg</small></div></div>
       <div><div class="l">${esc(SO)}, per day nobody was on site</div><div class="v">${f2(avg(off))}<small>kWh avg</small></div></div></div>
+    ${(() => { const h = on.filter(HC); if (!h.length) return ''; const heads = h.reduce((a, d) => a + HC(d).all, 0), pk = h.filter(d => HC(d).peach), pHeads = pk.reduce((a, d) => a + HC(d).peach, 0), tot = h.reduce((a, d) => a + dayTotal(d), 0);
+      return `<div class="ts" style="margin-top:10px"><div><div class="l">People on site, per working day</div><div class="v">${(heads / h.length).toFixed(1)}<small>avg</small></div></div><div><div class="l">Total use, per person per day</div><div class="v">${f2(tot / heads)}<small>kWh</small></div></div><div><div class="l">${esc(SO)}, per Peach staff day</div><div class="v">${pHeads ? f2(sum(pk) / pHeads) : '0.00'}<small>kWh</small></div></div></div>`; })()}
     ${off.length ? `<div class="flag">On the ${off.length} days nobody was on site, the ${esc(SO)} used <b>${f2(idle)} kWh (${kg(idle)} kg CO₂-e)</b>, ${sum(days) ? Math.round(idle / sum(days) * 100) : 0}% of its use. That's power used with nobody there.</div>` : ''}
     ${check.length ? `<div class="chk"><h3>Worth checking</h3>${check.map(d => `<div class="row"><b>${nice(d, {weekday:'short', day:'numeric', month:'short'})}</b><span>${f2(so(d))} kWh, nobody on site</span></div>`).join('')}</div>` : ''}
-    <div class="note">Working days from BuildPass sign-ons, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Hatched bars in Usage are days nobody was on site.</div>`;
+    <div class="note">People on site from BuildPass sign-ons, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Hatched bars in Usage are days nobody was on site.</div>`;
 }
 // ---- devices tab: one card per plug ----
 let LIVEP = null, DRAG = false, DPEND = false, ORDER = [], DM = null, HID = [], DEL = [], SCHED = {};

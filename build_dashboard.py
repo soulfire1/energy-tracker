@@ -34,11 +34,21 @@ if os.path.exists(wd):
     with open(wd, newline="") as f:
         worked = sorted({r["date"] for r in csv.DictReader(f) if r.get("date")})
 
+# Headcount per day from BuildPass (numbers only, no names); a day with people counts as worked
+people = {}
+pf = os.path.join(HERE, "data", "people.csv")
+if os.path.exists(pf):
+    with open(pf, newline="") as f:
+        for r in csv.DictReader(f):
+            people[r["date"]] = {"all": int(r["people"] or 0), "peach": int(r.get("peach_staff") or 0)}
+    worked = sorted(set(worked) - set(people) | {d for d, v in people.items() if v["all"] > 0})
+
 payload = {
     "devices": sorted(devices),
     "daily": [{"device": k[0], "date": k[1], "kwh": round(v, 4)} for k, v in sorted(daily.items())],
     "rate": RATE,
     "workedDays": worked,
+    "people": people,
     "updated": datetime.datetime.now(MEL).strftime("%a %d %b %Y, %I:%M %p"),
 }
 tpl = open(os.path.join(HERE, "dashboard_template.html")).read()
