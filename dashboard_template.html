@@ -108,47 +108,50 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mf{display:flex;justify-content:flex-end;gap:10px}.mf .up{margin:0}
 #report{display:none}
 @media print{
-  @page{size:A4 portrait;margin:14mm}
+  @page{size:A4 portrait;margin:12mm}
   body>*:not(#report){display:none!important}
   #report{display:block}
   #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-#report{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);font-size:10pt;line-height:1.45}
-#report .pg+.pg{break-before:page}
-#report .rband{border-bottom:1px solid var(--line);padding:2px 0 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-#report .rband .rl{font-size:9pt;font-weight:600;color:var(--muted)}#report .rband h1{font-size:19pt;font-weight:600;letter-spacing:-.01em;margin:4px 0 4px;line-height:1.15}
-#report .rband .rd{font-size:9.5pt;color:var(--muted)}#report .rlogo{height:14px;margin-top:4px}
-#report .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-#report .rk div{background:var(--soft);border-radius:12px;padding:10px 12px}#report .rk b{display:block;font-size:16pt;font-weight:600;letter-spacing:-.01em}#report .rk span{color:var(--muted);font-size:8.5pt}
-#report .rc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;break-inside:avoid}#report .rc.long{break-inside:auto}
-#report h3{font-size:11.5pt;font-weight:600;margin:0 0 8px}
-#report .pr{display:grid;grid-template-columns:110px 1fr 96px 40px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}#report .pr:first-of-type{border-top:0}
-#report .sw{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}
-#report .pr .tr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}#report .pr .tr i{display:block;height:100%;border-radius:5px}
-#report .pr b,#report .pr span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#report .pr span:last-child{color:var(--muted)}
-#report .rb{display:flex;align-items:flex-end;gap:2px;height:110px}#report .rb i{flex:1;background:#2f6fdf;border-radius:3px 3px 1px 1px;min-height:2px}
-#report .rb i.off{background:repeating-linear-gradient(135deg,#c9d2e0 0 3px,#f2f5fa 3px 6px)}
-#report .rx{display:flex;justify-content:space-between;color:var(--muted);font-size:8pt;margin-top:4px}
-#report .lg{display:flex;gap:14px;margin-top:6px;color:var(--muted);font-size:8pt}#report .lg span{display:flex;align-items:center;gap:5px}#report .lg i{width:9px;height:9px;border-radius:2px;background:#2f6fdf;display:inline-block}#report .lg i.off{background:repeating-linear-gradient(135deg,#c9d2e0 0 2px,#f2f5fa 2px 4px)}
+#report{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);font-size:9pt;line-height:1.4;letter-spacing:0;font-variant-numeric:normal}
+#report *{letter-spacing:0!important}
+#report .rband{border-bottom:1px solid var(--line);padding:0 0 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#report .rband .rl{font-size:8pt;font-weight:600;color:var(--muted)}#report .rband h1{font-size:16pt;font-weight:600;margin:2px 0 2px;line-height:1.15}
+#report .rband .rd{font-size:8.5pt;color:var(--muted)}#report .rlogo{height:12px;margin-top:3px}
+#report .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px}
+#report .rk div{background:var(--soft);border-radius:10px;padding:7px 10px}#report .rk b{display:block;font-size:13pt;font-weight:600}#report .rk span{color:var(--muted);font-size:7.5pt}
 #report .rk div.g{background:#e6f6ed}#report .rk div.g b{color:#16794b}#report .rk div.g span{color:#2d6b4c}
+#report .rc{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:7px;break-inside:avoid;page-break-inside:avoid}
+#report .two{display:grid;grid-template-columns:1fr 1fr;gap:7px}#report .two .rc{margin-bottom:7px}
+#report h3{font-size:10pt;font-weight:600;margin:0 0 5px}
+#report .pr{display:grid;grid-template-columns:78px 1fr 62px 28px;gap:7px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}#report .pr:first-of-type{border-top:0}
+#report .sw{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px}
+#report .pr .tr{height:6px;border-radius:4px;background:var(--soft);overflow:hidden}#report .pr .tr i{display:block;height:100%;border-radius:4px}
+#report .pr b,#report .pr span:last-child{text-align:right;white-space:nowrap}#report .pr span:last-child{color:var(--muted)}
+#report .rb{display:flex;align-items:flex-end;gap:2px;height:78px}#report .rb i{flex:1;background:#2f6fdf;border-radius:2px 2px 0 0;min-height:2px}
+#report .rb i.off{background:#d5dce8}
+#report .rx{display:flex;justify-content:space-between;color:var(--muted);font-size:7.5pt;margin-top:3px}
+#report .lg{display:flex;gap:12px;color:var(--muted);font-size:7.5pt}#report .lg span{display:flex;align-items:center;gap:4px}#report .lg i{width:8px;height:8px;border-radius:2px;background:#2f6fdf;display:inline-block}#report .lg i.off{background:#d5dce8}
 #report .rc.green{background:#f3fbf6;border-color:#cfeedd}
-#report .co2{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center}
-#report .donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center}
-#report .donut>div{width:78px;height:78px;border-radius:50%;background:#f3fbf6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#report .donut b{font-size:15pt;font-weight:600;letter-spacing:-.01em;line-height:1.1;color:#16794b}#report .donut span{font-size:7.5pt;color:var(--muted)}
-#report .co2 .pr{grid-template-columns:96px 1fr 60px 34px}#report .co2 .tr{background:#e0f3e9}#report .co2 .avg{margin-top:6px;color:var(--muted);font-size:8.5pt}
+#report .co2{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+#report .donut{width:72px;height:72px;border-radius:50%;display:grid;place-items:center}
+#report .donut>div{width:48px;height:48px;border-radius:50%;background:#f3fbf6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#report .donut b{font-size:10pt;font-weight:600;line-height:1.1;color:#16794b}#report .donut span{font-size:6pt;color:var(--muted)}
+#report .co2 .pr{grid-template-columns:70px 1fr 44px 26px;gap:6px}#report .pr>span:first-child{white-space:nowrap}#report .co2 .tr{background:#e0f3e9}#report .co2 .avg{margin-top:3px;color:var(--muted);font-size:7.5pt}
 #report .green .pr{border-top-color:#d8efe2}#report .green .fac{border-top-color:#d8efe2}
-#report .fac{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:8pt}
-#report .none{background:var(--soft);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:9pt}
-#report .ts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#report .ts div{background:var(--soft);border-radius:12px;padding:9px 12px}#report .ts b{display:block;font-size:14pt;font-weight:600;letter-spacing:-.01em}#report .ts span{color:var(--muted);font-size:8.5pt}
-#report .flag{margin-top:8px;background:#fff6ec;border:1px solid #fde2c2;border-radius:10px;padding:8px 12px;font-size:9pt}
-#report table{width:100%;border-collapse:collapse;font-size:9pt;font-variant-numeric:tabular-nums}
-#report th,#report td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}#report th:first-child,#report td:first-child{text-align:left}
-#report th{background:var(--soft);font-weight:600;color:var(--muted);font-size:8.5pt}#report thead th:first-child{border-radius:8px 0 0 8px}#report thead th:last-child{border-radius:0 8px 8px 0}
-#report tr{break-inside:avoid}#report tr.tot td{font-weight:600;border-bottom:0;border-top:2px solid var(--line)}
-#report tr.wk td{background:#f7f9fc;font-weight:600;border-top:2px solid var(--line)}#report tr.wk td span{color:var(--muted);font-weight:500;margin-left:6px}#report tr.wk{break-after:avoid}
-#report tr.off td{color:var(--muted)}#report tr.off td:first-child em{font-style:normal;font-size:7.5pt;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--soft)}
-#report .rf{margin-top:10px;color:var(--muted);font-size:8pt;text-align:center}
+#report .fac{margin-top:6px;padding-top:5px;border-top:1px solid var(--line);color:var(--muted);font-size:7pt}
+#report .none{color:var(--muted);font-size:8.5pt}
+#report .ts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#report .ts div{background:var(--soft);border-radius:8px;padding:6px 9px}#report .ts b{display:block;font-size:11pt;font-weight:600}#report .ts span{color:var(--muted);font-size:7.5pt}
+#report .flag{margin-top:6px;background:#fff6ec;border:1px solid #fde2c2;border-radius:8px;padding:5px 9px;font-size:8pt}
+#report .dbd h3{margin:10px 0 5px}
+#report table{width:100%;border-collapse:collapse;font-size:8pt}
+#report thead{display:table-header-group}
+#report th,#report td{padding:2.5px 7px;text-align:right;border-bottom:1px solid #eef1f5}#report th:first-child,#report td:first-child{text-align:left}
+#report th{background:var(--soft);font-weight:600;color:var(--muted);font-size:7.5pt;border-bottom:1px solid var(--line)}
+#report tr{break-inside:avoid;page-break-inside:avoid}#report tr.tot td{font-weight:600;border-bottom:0;border-top:1.5px solid var(--line)}
+#report tr.wk td{background:#f7f9fc;font-weight:600;border-top:1px solid var(--line)}#report tr.wk td span{color:var(--muted);font-weight:500;margin-left:6px}#report tr.wk{break-after:avoid;page-break-after:avoid}
+#report tr.off td{color:var(--muted)}#report tr.off td:first-child em{font-style:normal;font-size:6.5pt;margin-left:5px;padding:0 5px;border-radius:999px;background:var(--soft)}
+#report .rf{margin-top:8px;color:var(--muted);font-size:7pt;text-align:center}
 .addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
 </style>
 <div class="top" id="top"><div class="in">
@@ -622,7 +625,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const SO = DATA.devices.find(p => /office/i.test(p)) || DATA.devices[0], so = d => (byDay[d] || {})[SO] || 0;
     const sSum = a => a.reduce((x, d) => x + so(d), 0), sAvg = a => a.length ? sSum(a) / a.length : 0, soTot = sSum(known);
     const activity = known.length ? `<div class="rc"><h3>Site activity</h3>
-        <div class="ts"><div><b>${on.length} of ${known.length}</b><span>days with people on site</span></div><div><b>${f2(sAvg(on))} kWh</b><span>${esc(SO)}, per working day</span></div><div><b>${f2(sAvg(offD))} kWh</b><span>${esc(SO)}, per day nobody was on site</span></div></div>
+        <div class="ts"><div><b>${on.length} of ${known.length}</b><span>days with people on site</span></div><div><b>${f2(sAvg(on))} kWh</b><span>${esc(SO)}, per working day</span></div><div><b>${f2(sAvg(offD))} kWh</b><span>${esc(SO)}, per empty day</span></div></div>
         ${offD.length ? `<div class="flag">On the ${offD.length} day${offD.length === 1 ? '' : 's'} nobody was on site, the ${esc(SO)} used <b>${f2(sSum(offD))} kWh (${kgs(sSum(offD))} kg CO₂-e)</b>, ${soTot ? Math.round(sSum(offD) / soTot * 100) : 0}% of its use.</div>` : ''}
         <div class="fac">Working days from BuildPass sign-ons. Hatched bars and greyed rows are days nobody was on site.</div></div>` : '';
     // day-by-day rows grouped into Sunday-to-Saturday weeks
@@ -631,27 +634,27 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const weeks = []; ds.forEach(d => { if (!weeks.length || D(d).getUTCDay() === 0) weeks.push([]); weeks[weeks.length - 1].push(d); });
     const body = weeks.map((w, n) => `<tr class="wk"><td>Week ${n + 1}<span>${wkLabel(w)}</span></td>${DATA.devices.map(p => `<td>${cell(w, p)}</td>`).join('')}<td>${f2(w.reduce((x, d) => x + dayTotal(d), 0))}</td></tr>` +
       w.map(d => `<tr${isOff(d) ? ' class="off"' : ''}><td>${nice(d,{weekday:'short',day:'numeric',month:'short'})}${isOff(d) ? '<em>Nobody on site</em>' : ''}</td>${DATA.devices.map(p => `<td>${f2((byDay[d] || {})[p] || 0)}</td>`).join('')}<td><b>${f2(dayTotal(d))}</b></td></tr>`).join('')).join('');
-    $('report').innerHTML = `<div class="pg">
+    $('report').innerHTML = `
       <div class="rband"><div><div class="rl">Energy report</div><h1>${esc(proj)}</h1>
         <div class="rd">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[days-1],{year:'numeric'})} · ${days} day${days === 1 ? '' : 's'} · Generated ${fmt(today,{year:'numeric'})}</div></div>${logoImg}</div>
       <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / days)}</b><span>kWh per day (avg)</span></div>
         <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div class="g"><b>${kgs(tot)}</b><span>kg CO₂-e emitted</span></div></div>
-      <div class="rc"><h3>By plug</h3>
+      <div class="two"><div class="rc"><h3>By plug</h3>
         ${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${col(p)}"></i></span><b>${f2(per(p))} kWh</b><span>${Math.round(pct(p))}%</span></div>`).join('')}</div>
+      <div class="rc green"><h3>Carbon emissions</h3>
+        <div class="co2"><div class="donut" style="background:conic-gradient(${cone || '#e0f3e9 0 100%'})"><div><b>${kgs(tot)}</b><span>kg CO₂-e</span></div></div>
+        <div>${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${gcol(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${gcol(p)}"></i></span><b>${kgs(per(p))} kg</b><span>${Math.round(pct(p))}%</span></div>`).join('')}<div class="avg">${(tot * EF / days).toFixed(2)} kg CO₂-e per day on average</div></div></div>
+        <div class="fac">0.74 kg CO₂-e/kWh, Victoria Scope 2 (NGA Factors 2026)</div></div></div>
       <div class="rc"><h3>Daily use (kWh)</h3>
         <div class="rb">${ds.map(d => `<i${isOff(d) ? ' class="off"' : ''} style="height:${dayTotal(d) / max * 100}%"></i>`).join('')}</div>
         <div class="rx"><span>${fmt(ds[0])}</span><span>${fmt(ds[days-1])}</span></div>
-        ${ds.some(isOff) ? '<div class="lg"><span><i></i>People on site</span><span><i class="off"></i>Nobody on site</span></div>' : ''}</div>
-      <div class="rc green"><h3>Carbon emissions</h3>
-        <div class="co2"><div class="donut" style="background:conic-gradient(${cone || '#e0f3e9 0 100%'})"><div><b>${kgs(tot)}</b><span>kg CO₂-e</span></div></div>
-        <div>${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${gcol(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${gcol(p)}"></i></span><b>${kgs(per(p))} kg</b><span>${Math.round(pct(p))}%</span></div>`).join('')}<div class="avg">Average ${(tot * EF / days).toFixed(2)} kg CO₂-e per day</div></div></div>
-        <div class="fac">kWh × 0.74 kg CO₂-e/kWh (Victoria, Scope 2, National Greenhouse Accounts Factors 2026)</div></div>
+        ${ds.some(isOff) ? '<div class="lg" style="margin-top:4px"><span><i></i>People on site</span><span><i class="off"></i>Nobody on site</span></div>' : ''}</div>
+      ${activity}
       <div class="rc"><h3>Energy saving strategies</h3><div class="none">No energy saving strategies were in place this period.</div></div>
-      </div><div class="pg">${activity}
-      <div class="rc long"><h3>Day by day</h3>
+      <div class="dbd"><h3>Day by day</h3>
         <table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${body}
         <tr class="tot"><td>Total</td>${DATA.devices.map(p => `<td>${f2(per(p))}</td>`).join('')}<td>${f2(tot)}</td></tr></tbody></table></div>
-      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate. Carbon uses the Victorian Scope 2 factor of 0.74 kg CO₂-e/kWh.</div></div>`;
+      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate. Carbon uses the Victorian Scope 2 factor of 0.74 kg CO₂-e/kWh.</div>`;
     try { window.print(); } catch (e) {}
   };
   $('expGo').onclick = () => {
