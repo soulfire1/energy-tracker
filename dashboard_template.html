@@ -331,19 +331,20 @@ h2{font-size:19px;margin:0;font-weight:700}
 
 </style>
   <section class="card act" id="activity" style="margin-bottom:16px">
-    <div class="ch"><h2>Site activity</h2><div class="key">BuildPass</div></div>
+    <div class="ch"><h2 id="actH">Site activity</h2><div class="key">BuildPass</div></div>
     <div id="actBody"></div>
   </section>
   <section class="card" id="months">
-    <div class="ch"><h2>Month by month</h2><div class="key" id="key"></div></div>
+    <div class="ch"><h2 id="monH">Month by month</h2><div class="key" id="key"></div></div>
     <div id="monthRows"></div>
   </section>
   <section class="card co2card" id="carbon">
     <div class="ch"><h2>Carbon emissions</h2><div class="key">kg CO₂-e</div></div>
     <div class="co2g"><div class="donut" id="donut"></div><div style="width:100%"><div class="co2s" id="co2s"></div><div class="co2p" id="co2p"></div></div></div>
-    <div class="co2m"><h3>By month</h3><div id="co2m"></div></div>
+    <div class="co2m"><h3 id="co2mH">By month</h3><div id="co2m"></div></div>
     <div class="co2f">kWh × 0.74 kg CO₂-e/kWh, the Victorian Scope 2 grid factor in the National Greenhouse Accounts Factors 2026.</div>
   </section>
+  <section class="card" id="prTable" hidden></section>
   <div class="addold">
     <div class="msg" id="uploadMsg" hidden></div>
     <button class="up ghost" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Upload Data</span></button>
@@ -690,7 +691,7 @@ document.addEventListener('click', () => { $('pickList').hidden = true; $('pickB
 if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   let last = null;
   const poll = async () => {
-    if (document.hidden) return;
+    if (document.hidden || document.documentElement.classList.contains('pagepdf')) return;
     try {
       const res = await fetch(LIVE_URL, {cache:'no-store'});
       const j = await res.json();
@@ -793,7 +794,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
 
 // ---- export: a details box (project, date range, format), then a portrait A4 PDF or a CSV ----
 {
-  const live = /github\.io$/.test(location.hostname);
+  const live = /github\.io$|peach\.construction$/.test(location.hostname);
   const note = t => { const m = $('uploadMsg'); m.hidden = false; m.textContent = t; };
   const firstDay = () => Object.keys(byDay).sort()[0] || today;
   const span2 = (a, b) => { const out = []; for (let d = a; d <= b; d = add(d, 1)) out.push(d); return out; };
@@ -834,24 +835,91 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     *,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important}
     .top{position:static!important;backdrop-filter:none!important}#pickBtn svg{display:none!important}.menu,.top .chev,#vtabs,#tabs,#custom,#dayHint,.addold,#devices,.modal,.tip,.live,.foot,.wx{display:none!important}
     #prHead{display:block!important;margin-top:6px;font-size:15px}
+    .top .in{max-width:none!important;padding:12px 20px!important}#prTable{display:block!important;margin-top:16px;break-before:page;page-break-before:always}.pl{grid-template-columns:110px minmax(0,1fr) 110px!important}
+    .tile.waste,.co2s>div.waste{background:#fdecec!important}.tile.waste .l,.co2s>div.waste .l{color:#b42318!important}.tile.waste .v,.co2s>div.waste .v{color:#b42318}
+    .col .pk{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+    .col.peak .b{background:var(--blue)!important}
+    .act .ts.four{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    #prTable h2{font-size:18px;margin:0 0 10px}#prTable table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+    #prTable th,#prTable td{padding:5px 10px;text-align:right;border-bottom:1px solid #eef1f5}#prTable th:first-child,#prTable td:first-child{text-align:left}
+    #prTable th{background:var(--soft);color:var(--muted);font-weight:600;font-size:12px}#prTable tr{break-inside:avoid}#prTable thead{display:table-header-group}
+    #prTable tr.wk td{background:#f7f9fc;font-weight:600;border-top:1px solid var(--line)}#prTable tr.off td{color:var(--muted)}#prTable tr.off em{font-style:normal;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--soft)}
+    #prTable tr.tot td{font-weight:700;border-top:1.5px solid var(--line);border-bottom:0}
     main{padding-top:14px!important;zoom:.68;max-width:none!important}.top{zoom:.68}
     .now{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:20px!important;margin-inline:0!important;padding:20px!important}
     .now .lab,.now .rate,.watts small{opacity:1!important;color:var(--muted)}.watts{color:var(--ink)}
     .pl .tr{background:var(--soft)!important}.pl .tr i{background:var(--blue)!important}
-    .card,.hero,.tile{break-inside:avoid;page-break-inside:avoid}
+    .card:not(#prTable),.hero,.tile{break-inside:avoid;page-break-inside:avoid}
     .split{grid-template-columns:minmax(0,1fr) 270px!important}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}.act .ts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
     .co2g{grid-template-columns:220px minmax(0,1fr)!important;justify-items:stretch!important}
     .now{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,520px)!important;column-gap:40px;align-items:center}.now .lab{grid-column:1/-1}.now .plugs{grid-column:2;grid-row:2/4;margin-top:0!important;width:100%;max-width:none!important}
     html.no-co2 #carbon,html.no-kwh #usage,html.no-kwh #months,html.no-kwh #activity{display:none!important}}`;
+  // Report figures for the chosen dates (replace the live/today numbers while printing)
+  const reportView = (a, b, ds) => {
+    const per = p => ds.reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0), tot = ds.reduce((x, d) => x + dayTotal(d), 0), n = ds.length;
+    const first = Object.keys(byDay).sort()[0] || a, toDate = sumRange(first, b);
+    const SO = DATA.devices.find(p => /office/i.test(p)) || DATA.devices[0], so = d => (byDay[d] || {})[SO] || 0;
+    const known = ds.filter(inSpan), on = known.filter(d => WORK.has(d)), off = known.filter(d => !WORK.has(d)), waste = off.reduce((x, d) => x + so(d), 0);
+    const short = d => nice(d, {day:'numeric', month:'short'}), whole = a.slice(8) === '01' && add(b, 1).slice(8) === '01' && a.slice(0, 7) === b.slice(0, 7);
+    const period = whole ? nice(a, {month:'long', year:'numeric'}) : short(a) + ' to ' + short(b);
+    // hero: consumption for the period
+    $('watts').innerHTML = f2(tot) + '<small>kWh</small>'; $('rate').textContent = (whole ? 'Monthly consumption, ' : 'Consumption, ') + period;
+    const top = Math.max(.01, ...DATA.devices.map(per));
+    $('plugs').innerHTML = DATA.devices.map(p => `<div class="pl"><span>${esc(p)}</span><span class="tr"><i style="width:${per(p) / top * 100}%"></i></span><b>${f2(per(p))} kWh</b></div>`).join('');
+    // tiles
+    const T = [['Avg daily', tot / n, 'kWh', `Over ${n} day${n === 1 ? '' : 's'}`], ['Avg week', tot / n * 7, 'kWh', 'Per 7 days'],
+      ['To date', toDate, 'kWh', 'Since ' + short(first)], ['Waste', waste, 'kWh', `${esc(SO)}, ${off.length} day${off.length === 1 ? '' : 's'} nobody on site`]];
+    $('tiles').innerHTML = T.map(([l, v, u, sub], i) => `<div class="tile${i === 3 ? ' waste' : ''}"><div class="l">${l}</div><div class="v">${f2(v)}<small>${u}</small></div><div class="s">${sub}</div></div>`).join('');
+    // usage: mark the highest day
+    const cols = [...$('bars').querySelectorAll('.col')], pkD = ds.reduce((m, d) => dayTotal(d) > dayTotal(m) ? d : m, ds[0]), pc = cols.find(c => c.dataset.d === pkD);
+    if (pc && dayTotal(pkD) > 0) { pc.classList.add('peak'); const bh = pc.querySelector('.b'); const t = document.createElement('span'); t.className = 'pk';
+      t.textContent = 'High · ' + short(pkD) + ' · ' + f2(dayTotal(pkD)) + ' kWh'; t.style.bottom = `calc(${bh ? bh.offsetHeight : 0}px + 30px)`; pc.appendChild(t); }
+    // site activity for the period
+    const h = on.filter(HC), heads = h.reduce((x, d) => x + HC(d).all, 0), pk = h.filter(d => HC(d).peach), pHeads = pk.reduce((x, d) => x + HC(d).peach, 0);
+    const hTot = h.reduce((x, d) => x + dayTotal(d), 0), soAll = known.reduce((x, d) => x + so(d), 0);
+    $('actH').textContent = 'Site activity · ' + period;
+    $('actBody').innerHTML = known.length ? `<div class="ts four">
+        <div><div class="l">Days with people on site</div><div class="v">${on.length}<small>of ${known.length} days</small></div></div>
+        <div><div class="l">People on site, per working day</div><div class="v">${h.length ? (heads / h.length).toFixed(1) : '0'}<small>avg</small></div></div>
+        <div><div class="l">Total use, per person per day</div><div class="v">${heads ? f2(hTot / heads) : '0.00'}<small>kWh</small></div></div>
+        <div><div class="l">${esc(SO)}, per Peach staff day</div><div class="v">${pHeads ? f2(pk.reduce((x, d) => x + so(d), 0) / pHeads) : '0.00'}<small>kWh</small></div></div></div>
+      ${off.length ? `<div class="flag">On the ${off.length} day${off.length === 1 ? '' : 's'} nobody was on site, the ${esc(SO)} used <b>${f2(waste)} kWh (${kg(waste)} kg CO₂-e)</b>, ${soAll ? Math.round(waste / soAll * 100) : 0}% of its use. That's wasted power, as the office isn't needed with nobody there. The Kitchen isn't counted, because its fridge has to stay on for the milk and food.</div>` : ''}
+      <div class="note">People on site from BuildPass sign-ons. Hatched bars in Usage are days nobody was on site.</div>` : '<div class="sub">No BuildPass sign-ons for these dates.</div>';
+    // last 3 months, ending with the report's last month
+    const m3 = [0, 1, 2].map(k => { const d = new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1 - k, 1)); return d.toISOString().slice(0, 7); });
+    const mPer = (m, p) => Object.keys(byDay).filter(d => d.startsWith(m)).reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0), mTot = m => DATA.devices.reduce((x, p) => x + mPer(m, p), 0), mMax = Math.max(1, ...m3.map(mTot));
+    const mLbl = m => `<div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0, 4)}</div></div>`;
+    $('monH').textContent = 'Last 3 months';
+    $('monthRows').innerHTML = m3.map(m => `<div class="mrow">${mLbl(m)}<div class="stack" style="width:${mTot(m) / mMax * 100}%">${DATA.devices.map(p => `<i style="width:${mTot(m) ? mPer(m, p) / mTot(m) * 100 : 0}%;background:${col(p)}"></i>`).join('')}</div><div class="n"><b>${m < first.slice(0, 7) ? 'Not tracked' : f2(mTot(m)) + ' kWh'}</b></div></div>`).join('');
+    // carbon for the period
+    $('co2s').innerHTML = [['Avg daily', tot / n], ['Avg week', tot / n * 7], ['To date', toDate], ['Waste', waste]]
+      .map(([l, k], i) => `<div${i === 3 ? ' class="waste"' : ''}><div class="l">${l}</div><div class="v">${kg(k)}<small>kg</small></div></div>`).join('');
+    const C = 2 * Math.PI * 78; let offs = 0;
+    const segs = DATA.devices.map(p => { const f = tot ? per(p) / tot : 0, sg = `<circle r="78" cx="100" cy="100" stroke="${gcol(p)}" stroke-dasharray="${Math.max(0, f * C - 2)} ${C}" stroke-dashoffset="${-offs}"></circle>`; offs += f * C; return sg; }).join('');
+    $('donut').innerHTML = `<svg viewBox="0 0 200 200"><circle r="78" cx="100" cy="100" stroke="#eefaf3"></circle>${segs}</svg><div class="mid"><b>${kg(tot)}</b><span>kg, ${whole ? nice(a, {month:'short'}) : 'this period'}</span></div>`;
+    $('co2p').innerHTML = DATA.devices.map(p => `<div class="row"><span><i class="sw" style="background:${gcol(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${tot ? per(p) / tot * 100 : 0}%;background:${gcol(p)}"></i></span><b>${kg(per(p))} kg</b></div>`).join('');
+    $('co2mH').textContent = 'Last 3 months';
+    $('co2m').innerHTML = m3.map(m => `<div class="mrow">${mLbl(m)}<div class="stack" style="width:${mTot(m) / mMax * 100}%"><i style="width:100%"></i></div><div class="n"><b>${m < first.slice(0, 7) ? 'Not tracked' : kg(mTot(m)) + ' kg'}</b></div></div>`).join('');
+    // daily table, Sunday-to-Saturday weeks
+    const weeks = []; ds.forEach(d => { if (!weeks.length || D(d).getUTCDay() === 0) weeks.push([]); weeks[weeks.length - 1].push(d); });
+    const cells = a2 => DATA.devices.map(p => `<td>${f2(a2.reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0))}</td>`).join('');
+    const sumD = a2 => a2.reduce((x, d) => x + dayTotal(d), 0), ppl = d => HC(d) ? HC(d).all : inSpan(d) ? (WORK.has(d) ? '✓' : 0) : '–';
+    $('prTable').innerHTML = `<h2>Daily table</h2><table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)} (kWh)</th>`).join('')}<th>Total (kWh)</th><th>kg CO₂-e</th><th>People on site</th></tr></thead><tbody>
+      ${weeks.map((w, i) => `<tr class="wk"><td>Week ${i + 1} · ${short(w[0])}${w.length > 1 ? ' to ' + short(w[w.length - 1]) : ''}</td>${cells(w)}<td>${f2(sumD(w))}</td><td>${kg(sumD(w))}</td><td></td></tr>` +
+        w.map(d => `<tr${isOff(d) ? ' class="off"' : ''}><td>${nice(d, {weekday:'short', day:'numeric', month:'short'})}${isOff(d) ? '<em>Nobody on site</em>' : ''}</td>${cells([d])}<td><b>${f2(dayTotal(d))}</b></td><td>${kg(dayTotal(d))}</td><td>${ppl(d)}</td></tr>`).join('')).join('')}
+      <tr class="tot"><td>Total</td>${cells(ds)}<td>${f2(tot)}</td><td>${kg(tot)}</td><td></td></tr></tbody></table>`;
+  };
   const pagePdf = (a, b, ds, o) => {
     const keep = {span, cFrom, cTo, selected}, st = document.createElement('style'), H = document.documentElement;
     st.textContent = PCSS; document.head.appendChild(st);
     H.classList.add('pagepdf'); H.classList.toggle('no-co2', !o.co2); H.classList.toggle('no-kwh', !o.kwh);
     $('prHead').textContent = `Energy report · ${nice(a, {day:'numeric', month:'short', year:'numeric'})} to ${nice(b, {day:'numeric', month:'short', year:'numeric'})} · ${ds.length} day${ds.length === 1 ? '' : 's'} · Generated ${nice(today, {day:'numeric', month:'short', year:'numeric'})}`;
-    span = -1; cFrom = a; cTo = b; selected = null; QUIET = true; chart();
+    const saved = ['watts', 'rate', 'plugs'].map(id => [id, $(id).innerHTML]), heads = [['actH', 'Site activity'], ['monH', 'Month by month'], ['co2mH', 'By month']];
+    span = -1; cFrom = a; cTo = b; selected = null; QUIET = true; chart(); reportView(a, b, ds);
     document.querySelectorAll('.rv').forEach(x => x.classList.add('in'));
     const done = () => { window.removeEventListener('afterprint', done); st.remove(); H.classList.remove('pagepdf', 'no-co2', 'no-kwh');
-      ({span, cFrom, cTo, selected} = keep); QUIET = true; chart(); };
+      ({span, cFrom, cTo, selected} = keep); saved.forEach(([id, h]) => $(id).innerHTML = h); heads.forEach(([id, t]) => $(id).textContent = t);
+      $('prTable').innerHTML = ''; QUIET = true; renderAll(); };
     window.addEventListener('afterprint', done);
     setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 60);
   };
