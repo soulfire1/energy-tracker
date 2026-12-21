@@ -169,6 +169,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
     <div class="drop" id="drop" role="menu">
       <a href="innovator/" target="_top" role="menuitem">PEACH Innovator<span>Home</span></a>
       <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
+      <a href="#devices" role="menuitem" data-m>Devices<span>Per plug</span></a>
       <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
       <a href="#activity" role="menuitem" data-m>Site activity<span>People</span></a>
       <a href="#months" role="menuitem" data-m>Month by month</a>
@@ -216,10 +217,32 @@ h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015e
 .tile .l{color:var(--muted);font-weight:600;font-size:14px}
 .tile .v{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}.tile .v small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
 .tile .s{font-size:13px;color:var(--muted);margin-top:2px}
-.up1{color:var(--red);font-weight:700}.dn1{color:var(--green);font-weight:700}
+.up1{color:var(--red);font-weight:700}
+.vtabs{margin-bottom:16px}
+main.dv>.hero,main.dv>#usage,main.dv>#activity,main.dv>#months,main.dv>#carbon,main:not(.dv)>#devices{display:none}
+.devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:16px;animation:fade .3s ease-out}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}.dh>span:first-child{display:flex;align-items:center;gap:8px}
+.st{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted)}.st.on{background:#eefaf3;color:var(--green)}.st{white-space:nowrap}.st.sc{background:var(--blue2);color:var(--blue)}
+.dw{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:14px 0 16px;font-variant-numeric:tabular-nums}.dw small{font-size:16px;color:var(--muted);margin-left:4px}
+.ds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:520px){.ds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ds>div{background:var(--soft);border-radius:14px;padding:10px 12px}.ds .l{color:var(--muted);font-size:13px;font-weight:500}.ds .v{font-size:19px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ds .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.dmh{margin-top:16px;color:var(--muted);font-size:13px;font-weight:600}
+.dm{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:6px}.dm i{flex:1;border-radius:4px 4px 2px 2px;min-height:3px}.dm i.o{opacity:.35}
+.devs .dh{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.grip{width:16px;height:16px;flex:none;color:var(--muted)}
+.devs .card{transition:box-shadow .2s,transform .2s}.devs .card.drag{cursor:grabbing;position:relative;z-index:2;transform:scale(1.01);box-shadow:0 18px 44px rgba(15,23,42,.16)}.devs .card.drag .dh{cursor:grabbing}
+.dx{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.df{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.dn1{color:var(--green);font-weight:700}
+.devs .card{position:relative}.dh>.dr{display:flex;align-items:center;gap:6px}
+.dots{width:32px;height:32px;padding:0;border:0;background:none;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--muted);transition:background .2s}.dots:hover,.dots[aria-expanded=true]{background:var(--soft);color:var(--ink)}
+.dmenu{position:absolute;right:14px;top:58px;z-index:5;width:min(260px,calc(100% - 28px));padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.14);animation:pop .16s ease-out}
+.dmenu>button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:10px 12px;border:0;background:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;text-align:left}.dmenu>button span{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmenu>button:hover{background:var(--soft)}.dmenu .del{color:var(--red)}.dmenu hr{border:0;border-top:1px solid var(--line);margin:4px}
+.dmenu .dq{padding:8px 10px 12px;font-size:14px}.dmenu .mf{padding:0 4px 4px}.dmenu .mf .up{min-height:36px;padding:7px 14px}.up.dgo{background:var(--red)}
+.dhid{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:14px}.dhid button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:13px;min-height:34px}.dhid button:hover{background:var(--soft)}
+.dl input[type=time]{font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
 </style>
 <main>
   <div class="hi"><div><h1>2570 - DPV Health Craigieburn</h1></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
+  <div class="tabs vtabs" id="vtabs" role="tablist"><button type="button" role="tab" data-v="ov" class="on" aria-selected="true">Overview</button><button type="button" role="tab" data-v="dev" aria-selected="false">Devices</button></div>
   <section class="hero">
     <div class="card now" id="nowCard">
       <div class="lab"><span>2570 - DPV Health Craigieburn</span><span class="live"><span class="dot" id="dot"></span><span id="ago">waiting</span></span></div>
@@ -229,6 +252,7 @@ h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015e
     </div>
     <div class="tiles" id="tiles"></div>
   </section>
+  <section class="devs" id="devices"></section>
 
 <style>
 .ch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
@@ -269,7 +293,7 @@ h2{font-size:19px;margin:0;font-weight:700}
       <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button><button data-d="c">Custom</button></div></div>
     <div class="range" id="custom" hidden><div class="dl">From <input type="date" id="cFrom"></div><div class="dl">To <input type="date" id="cTo"></div></div>
     <div class="split">
-      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div><div class="legend2" id="legend2" hidden><span><i style="background:var(--blue2)"></i>People on site</span><span><i style="background:repeating-linear-gradient(135deg,#c9d2e0 0 3px,#f2f5fa 3px 6px)"></i>Nobody on site</span></div></div>
+      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div><div class="legend2" id="legend2" hidden><span><i style="background:var(--blue2)"></i>People on site</span><span><i style="background:repeating-linear-gradient(135deg,#c9d2e0 0 3px,#f2f5fa 3px 6px)"></i>Nobody signed on (BuildPass)</span></div></div>
       <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div class="sub" id="dayPpl" style="font-size:13px;margin:2px 0 6px"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
     </div>
   </section>
@@ -342,6 +366,17 @@ h2{font-size:19px;margin:0;font-weight:700}
     </div>
     <div class="sumx" id="eSum"></div>
     <div class="mf"><button class="up ghost" id="expCancel" type="button">Cancel</button><button class="up" id="expGo" type="button">Export</button></div>
+  </div>
+</div>
+<div class="modal" id="schModal" hidden role="dialog" aria-modal="true" aria-labelledby="schTitle">
+  <div class="mbox">
+    <div class="mh"><h2 id="schTitle">Schedule</h2><button class="x" id="schX" type="button" aria-label="Close">&times;</button></div>
+    <div class="opts" style="margin:0 0 16px"><label><input type="checkbox" id="sOn"><span>Use a schedule<small>Power on during working hours only</small></span></label></div>
+    <div class="fld">Days<div class="chips2" id="sDays"><button type="button" data-i="0">Mon</button><button type="button" data-i="1">Tue</button><button type="button" data-i="2">Wed</button><button type="button" data-i="3">Thu</button><button type="button" data-i="4">Fri</button><button type="button" data-i="5">Sat</button><button type="button" data-i="6">Sun</button></div></div>
+    <div class="two fld"><div class="dl">On at<input type="time" id="sFrom" value="06:30"></div><div class="dl">Off at<input type="time" id="sTo" value="17:30"></div></div>
+    <div class="fld" id="sPinF">Control PIN<input type="password" id="sPin" autocomplete="off" inputmode="numeric" placeholder="Needed to change the plug" style="display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px"></div>
+    <div class="sumx" id="sNote"></div>
+    <div class="mf" style="justify-content:space-between;flex-wrap:wrap"><span style="display:flex;gap:8px"><button class="up ghost" id="sNowOn" type="button">Turn on now</button><button class="up ghost" id="sNowOff" type="button">Turn off now</button></span><span style="display:flex;gap:10px"><button class="up ghost" id="schCancel" type="button">Cancel</button><button class="up" id="schGo" type="button">Save</button></span></div>
   </div>
 </div>
 <div id="report"></div>
@@ -457,7 +492,7 @@ function carbon() {
     <div class="stack" style="width:${mt(m) / mx * 100}%"><i style="width:100%"></i></div><div class="n"><b>${kg(mt(m))} kg</b></div></div>`).join('');
 }
 
-// ---- site activity: days people were working, from BuildPass sign-ons ----
+// ---- site activity: people on site from BuildPass sign-ons ----
 DATA.workedDays = DATA.workedDays || [];
 const WORK = new Set(DATA.workedDays);
 const pSpan = () => { const a = [...WORK].sort(); return a.length ? [a[0], a[a.length - 1] > today ? a[a.length - 1] : today] : null; };
@@ -483,7 +518,119 @@ function activity() {
     ${check.length ? `<div class="chk"><h3>Worth checking</h3>${check.map(d => `<div class="row"><b>${nice(d, {weekday:'short', day:'numeric', month:'short'})}</b><span>${f2(so(d))} kWh, nobody on site</span></div>`).join('')}</div>` : ''}
     <div class="note">Working days from BuildPass sign-ons, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Hatched bars in Usage are days nobody was on site.</div>`;
 }
-function renderAll() { index(); tiles(); chart(); months(); carbon(); activity(); }
+// ---- devices tab: one card per plug ----
+let LIVEP = null, DRAG = false, DPEND = false, ORDER = [], DM = null, HID = [], DEL = [], SCHED = {};
+try { HID = JSON.parse(localStorage.getItem('energy-dev-hidden') || '[]'); DEL = JSON.parse(localStorage.getItem('energy-dev-removed') || '[]'); SCHED = JSON.parse(localStorage.getItem('energy-dev-sched') || '{}'); } catch (e) {}
+try { ORDER = JSON.parse(localStorage.getItem('energy-dev-order') || '[]'); } catch (e) {}
+function devices() {
+  const el = $('devices'); if (!el) return; if (DRAG || DM) { DPEND = true; return; }
+  const dow = D(today).getUTCDay(), ws = add(today, -dow), ms = today.slice(0,8) + '01';
+  const first = Object.keys(byDay).sort()[0] || today, all = sumRange(first, today);
+  const pd = (p, d) => (byDay[d] || {})[p] || 0;
+  const sd = (p, a, b) => Object.keys(byDay).filter(d => d >= a && d <= b).reduce((s, d) => s + pd(p, d), 0);
+  const last = []; for (let i = 13; i >= 0; i--) last.push(add(today, -i));
+  const names = [...new Set([...DATA.devices, ...Object.keys(LIVEP || {})])].sort((a, b) => ((ORDER.indexOf(a) + 1) || 999) - ((ORDER.indexOf(b) + 1) || 999));
+  const shown = names.filter(p => !HID.includes(p) && !DEL.includes(p)), gone = [...HID.map(p => [p, 'Show']), ...DEL.map(p => [p, 'Restore'])];
+  el.innerHTML = shown.map(p => { const r = LIVEP && LIVEP[p], td = sd(p, first, today), mx = Math.max(.1, ...last.map(d => pd(p, d)));
+    const st = !LIVEP ? ['', 'Waiting'] : !r ? ['', 'Not linked'] : !r.ok ? ['', 'No reading'] : r.on === false ? ['', 'Off'] : ['on', 'On'];
+    const w = r && r.ok && r.on !== false ? Math.round(r.power_w || 0).toLocaleString('en-AU') : '--';
+    const stat = (l, k) => `<div><div class="l">${l}</div><div class="v">${f2(k)}<small>kWh</small></div></div>`;
+    return `<div class="card" data-p="${esc(p)}"><div class="dh" title="Drag to reorder"><span><svg class="grip" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg><i class="sw" style="background:${col(p)}"></i><b>${esc(p)}</b></span><span class="dr"><span class="st${SCHED[p] && SCHED[p].on ? ' sc' : ''}" title="${esc(sTxt(SCHED[p]))}">${SCHED[p] && SCHED[p].on ? 'Scheduled' : 'No schedule'}</span><span class="st ${st[0]}">${st[1]}</span><button type="button" class="dots" aria-label="Options for ${esc(p)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></span></div>
+      <div class="dw">${w}<small>W now</small></div>
+      <div class="ds">${stat('Today', sd(p, today, today))}${stat('This week', sd(p, ws, today))}${stat('This month', sd(p, ms, today))}${stat('To date', td)}</div>
+      <div class="dmh">Last 14 days</div>
+      <div class="dm">${last.map(d => `<i class="${isOff(d) ? 'o' : ''}" title="${nice(d, {weekday:'short', day:'numeric', month:'short'})} · ${f2(pd(p, d))} kWh${isOff(d) ? ' · nobody on site' : ''}" style="height:${pd(p, d) / mx * 100}%;background:${col(p)}"></i>`).join('')}</div>
+      <div class="dx"><span>${nice(last[0], {day:'numeric', month:'short'})}</span><span>Today</span></div>
+      <div class="df">${SCHED[p] && SCHED[p].on ? 'Schedule: ' + esc(sTxt(SCHED[p])) + '. ' : ''}${all ? Math.round(td / all * 100) : 0}% of all use since ${nice(first, {day:'numeric', month:'short'})} · ${kg(td)} kg CO₂-e. Faded bars are days nobody was on site.</div></div>`; }).join('') + (gone.length ? `<div class="dhid"><span>Not shown:</span>${gone.map(([p, a]) => `<button type="button" data-show="${esc(p)}">${esc(p)} · ${a}</button>`).join('')}</div>` : '');
+}
+function setView(v) {
+  document.querySelector('main').classList.toggle('dv', v === 'dev');
+  $('vtabs').querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
+$('vtabs').querySelectorAll('button').forEach(b => b.onclick = () => setView(b.dataset.v));
+// drag a device card by its header to reorder; order saved in this browser
+{
+  const box = $('devices'); let card = null;
+  box.addEventListener('pointerdown', e => { const h = e.target.closest('.dh'); if (!h || e.button > 0 || e.target.closest('.dots')) return;
+    card = h.closest('.card'); DRAG = true; card.classList.add('drag'); try { h.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  box.addEventListener('pointermove', e => { if (!card) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('#devices > .card'); if (!t || t === card) return;
+    const cs = [...box.children]; cs.indexOf(card) < cs.indexOf(t) ? t.after(card) : t.before(card); });
+  const end = () => { if (!card) return; card.classList.remove('drag'); card = null; DRAG = false;
+    const vis = [...box.children].filter(c => c.dataset.p).map(c => c.dataset.p); ORDER = [...vis, ...ORDER.filter(p => !vis.includes(p))]; try { localStorage.setItem('energy-dev-order', JSON.stringify(ORDER)); } catch (x) {}
+    if (DPEND) { DPEND = false; devices(); } };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+}
+// three-dot menu on each device card: schedule, hide, delete (saved in this browser)
+const DAYN = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function sTxt(s) { if (!s || !s.on) return 'No schedule';
+  const t = v => { let [h, m] = v.split(':').map(Number); const a = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return h + (m ? ':' + String(m).padStart(2, '0') : '') + a; };
+  const d = [...s.days].sort(), k = d.join('');
+  return `${t(s.from)} to ${t(s.to)}, ${k === '01234' ? 'weekdays' : k === '0123456' ? 'every day' : k === '56' ? 'weekends' : d.length ? d.map(i => DAYN[i]).join(', ') : 'no days'}`; }
+const saveDev = () => { try { localStorage.setItem('energy-dev-hidden', JSON.stringify(HID)); localStorage.setItem('energy-dev-removed', JSON.stringify(DEL)); localStorage.setItem('energy-dev-sched', JSON.stringify(SCHED)); } catch (e) {} };
+const closeDM = () => { if (!DM) return; DM.remove(); DM = null; $('devices').querySelectorAll('.dots').forEach(b => b.setAttribute('aria-expanded', 'false')); if (DPEND) { DPEND = false; devices(); } };
+function menuFor(p) {
+  const card = [...$('devices').children].find(c => c.dataset.p === p); if (!card) return;
+  card.querySelector('.dots').setAttribute('aria-expanded', 'true');
+  DM = document.createElement('div'); DM.className = 'dmenu'; DM.setAttribute('role', 'menu');
+  DM.innerHTML = `<button type="button" role="menuitem" data-a="sched">Edit schedule<span>${esc(sTxt(SCHED[p]))}</span></button><button type="button" role="menuitem" data-a="hide">Hide<span>Show again below</span></button><hr><button type="button" role="menuitem" data-a="del" class="del">Delete</button>`;
+  DM.onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'sched') { closeDM(); openSched(p); }
+    else if (a === 'hide') { HID.push(p); saveDev(); DM.remove(); DM = null; DPEND = false; devices(); }
+    else if (a === 'del') DM.innerHTML = `<div class="dq">Delete <b>${esc(p)}</b> from Devices? Its readings stay in the Overview totals.</div><div class="mf"><button type="button" class="up ghost" data-a="no">Cancel</button><button type="button" class="up dgo" data-a="yes">Delete</button></div>`;
+    else if (a === 'yes') { DEL.push(p); saveDev(); DM.remove(); DM = null; DPEND = false; devices(); }
+    else closeDM(); };
+  card.append(DM); DM.querySelector('button').focus();
+}
+$('devices').addEventListener('click', e => {
+  const b = e.target.closest('.dots');
+  if (b) { e.stopPropagation(); const p = b.closest('.card').dataset.p, was = DM && DM.parentElement === b.closest('.card'); closeDM(); if (!was) menuFor(p); return; }
+  const s = e.target.closest('[data-show]');
+  if (s) { const p = s.dataset.show; HID = HID.filter(x => x !== p); DEL = DEL.filter(x => x !== p); saveDev(); devices(); }
+});
+document.addEventListener('click', e => { if (DM && !DM.contains(e.target)) closeDM(); });
+// ---- plug control through the Cloudflare worker (PIN protected) ----
+const CTRL = !!LIVE_URL && !LIVE_URL.startsWith('__');
+let PIN = ''; try { PIN = localStorage.getItem('energy-pin') || ''; } catch (e) {}
+async function ctl(path, body) {
+  const pin = $('sPin').value.trim() || PIN; if (!pin) { $('sPinF').hidden = false; $('sPin').focus(); throw new Error('enter the control PIN'); }
+  const r = await fetch(LIVE_URL.replace(/\/$/, '') + '/' + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Pin': pin}, body: JSON.stringify(body)});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401) { PIN = ''; try { localStorage.removeItem('energy-pin'); } catch (e) {} $('sPinF').hidden = false; throw new Error('wrong PIN'); }
+  if (!r.ok || !j.ok) throw new Error(j.error || 'the tracker could not reach Tuya');
+  PIN = pin; try { localStorage.setItem('energy-pin', pin); } catch (e) {} $('sPinF').hidden = true;
+  return j;
+}
+// read the schedules that are actually set on each plug in Tuya
+if (CTRL) fetch(LIVE_URL.replace(/\/$/, '') + '/schedules', {cache: 'no-store'}).then(r => r.json()).then(j => {
+  if (!j.ok || !j.schedules) return; Object.entries(j.schedules).forEach(([p, s]) => { SCHED[p] = s; }); saveDev(); devices(); }).catch(() => {});
+let SP = null;
+const openSched = p => { SP = p; const s = SCHED[p] || {on: true, from: '06:30', to: '17:30', days: [0, 1, 2, 3, 4]};
+  $('schTitle').textContent = p + ' schedule'; $('sOn').checked = s.on; $('sFrom').value = s.from; $('sTo').value = s.to;
+  $('sDays').querySelectorAll('button').forEach(b => b.classList.toggle('on', s.days.includes(+b.dataset.i)));
+  $('sNote').textContent = (/kitchen/i.test(p) ? "If a fridge runs through this plug, don't schedule it off overnight or on weekends. " : '') + (CTRL ? 'Saves to Tuya, so the plug switches itself even with this page closed.' : "Saved in this browser only. The plug won't switch by itself until the tracker is linked to Tuya.");
+  $('sPin').value = PIN; $('sPinF').hidden = !CTRL || !!PIN; $('sNowOn').hidden = $('sNowOff').hidden = !CTRL;
+  $('schModal').hidden = false; $('sOn').focus(); };
+const closeSched = () => { $('schModal').hidden = true; SP = null; };
+$('sDays').querySelectorAll('button').forEach(b => b.onclick = () => b.classList.toggle('on'));
+$('schX').onclick = $('schCancel').onclick = closeSched;
+$('schModal').onclick = e => { if (e.target === $('schModal')) closeSched(); };
+$('schGo').onclick = async () => { if (!SP) return;
+  const s = {on: $('sOn').checked, from: $('sFrom').value || '06:30', to: $('sTo').value || '17:30', days: [...$('sDays').querySelectorAll('button.on')].map(b => +b.dataset.i)};
+  if (CTRL) {
+    if (s.on && !s.days.length) { $('sNote').textContent = 'Pick at least one day.'; return; }
+    $('schGo').disabled = true; $('sNote').textContent = 'Saving to Tuya…';
+    try { await ctl('schedule', {plug: SP, ...s}); }
+    catch (e) { $('sNote').textContent = 'Not saved: ' + e.message; $('schGo').disabled = false; return; }
+    $('schGo').disabled = false;
+  }
+  SCHED[SP] = s; saveDev(); closeSched(); devices(); };
+const nowSw = async on => { if (!SP) return; $('sNote').textContent = on ? 'Turning on…' : 'Turning off…';
+  try { await ctl('switch', {plug: SP, on}); $('sNote').textContent = SP + (on ? ' is on.' : ' is off.'); setTimeout(() => typeof poll === 'function' && poll(), 1500); }
+  catch (e) { $('sNote').textContent = 'Could not switch: ' + e.message; } };
+$('sNowOn').onclick = () => nowSw(true); $('sNowOff').onclick = () => { if (/kitchen/i.test(SP) && !confirm('Turn the Kitchen plug off? Anything plugged in, like a fridge, will lose power.')) return; nowSw(false); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDM(); if (!$('schModal').hidden) closeSched(); } });
+function renderAll() { index(); tiles(); chart(); months(); carbon(); activity(); devices(); }
 renderAll();
 
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -514,6 +661,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
         const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
         return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
       $('dot').className = 'dot on'; $('ago').textContent = 'live';
+      LIVEP = readings; devices();
     } catch (e) { $('dot').className = 'dot err'; $('ago').textContent = 'offline'; }
   };
   $('ago').textContent = 'live';
@@ -621,9 +769,9 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   $('expModal').onclick = e => { if (e.target === $('expModal')) close(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('expModal').hidden && !document.querySelector('.csl,.cal')) close(); });
   $('ePre').querySelectorAll('button').forEach(b => b.onclick = () => preset(b.dataset.p));
+  $('eKwh').onchange = $('eCo2').onchange = () => { $('expGo').disabled = !$('eKwh').checked && !$('eCo2').checked; };
   $('eFrom').onchange = $('eTo').onchange = () => { $('ePre').querySelectorAll('button').forEach(x => x.classList.remove('on')); sum(); };
 
-  $('eKwh').onchange = $('eCo2').onchange = () => { $('expGo').disabled = !$('eKwh').checked && !$('eCo2').checked; };
   const csv = (ds, proj, o) => {
     const cols = [...(o.kwh ? [...DATA.devices.map(p => [p + ' (kWh)', p, 1]), ['Total (kWh)', null, 1]] : []), ...(o.co2 ? [...DATA.devices.map(p => [p + ' (kg CO2-e)', p, EF]), ['Total (kg CO2-e)', null, EF]] : [])];
     const val = (d, p) => p ? ((byDay[d] || {})[p] || 0) : dayTotal(d);
@@ -786,7 +934,7 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
   b.addEventListener('click', e => { e.stopPropagation(); set(!menu.classList.contains('open')); });
   document.addEventListener('click', e => { if (!menu.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); b.focus(); } });
-  $('drop').querySelectorAll('[data-m]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); set(false);
+  $('drop').querySelectorAll('[data-m]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); set(false); setView(a.getAttribute('href') === '#devices' ? 'dev' : 'ov');
     const t = document.querySelector(a.getAttribute('href')); if (a.getAttribute('href') === '#top') scrollTo({top:0, behavior:'smooth'}); else if (t) scrollTo({top:t.getBoundingClientRect().top + scrollY - 80, behavior:'smooth'}); }));
   $('drop').querySelectorAll('[data-click]').forEach(x => x.addEventListener('click', () => { set(false); $(x.dataset.click).click(); }));
 }
