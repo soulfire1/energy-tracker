@@ -27,10 +27,18 @@ if os.path.exists(imp):
             if k not in daily or "already logged" in r.get("source", ""):
                 daily[k] = daily.get(k, 0) + float(r["kwh"])
 
+# Days with a BuildPass site diary, i.e. days the site was worked
+site_days = []
+sd = os.path.join(HERE, "data", "site_days.csv")
+if os.path.exists(sd):
+    with open(sd, newline="") as f:
+        site_days = sorted({r["date"] for r in csv.DictReader(f) if r.get("date")})
+
 payload = {
     "devices": sorted(devices),
     "daily": [{"device": k[0], "date": k[1], "kwh": round(v, 4)} for k, v in sorted(daily.items())],
     "rate": RATE,
+    "siteDays": site_days,
     "updated": datetime.datetime.now(MEL).strftime("%a %d %b %Y, %I:%M %p"),
 }
 tpl = open(os.path.join(HERE, "dashboard_template.html")).read()

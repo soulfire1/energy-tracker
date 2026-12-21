@@ -141,6 +141,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <a href="innovator/" role="menuitem">PEACH Innovator<span>Home</span></a>
       <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
       <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
+      <a href="#activity" role="menuitem" data-m>Site activity<span>BuildPass</span></a>
       <a href="#months" role="menuitem" data-m>Month by month</a>
       <a href="#carbon" role="menuitem" data-m>Carbon<span>kg CO₂-e</span></a>
       <hr>
@@ -216,6 +217,13 @@ h2{font-size:19px;margin:0;font-weight:700}
 .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative}
 .b{border-radius:8px 8px 4px 4px;background:var(--blue2);min-height:4px;transition:background .15s}
 .col:hover .b{background:color-mix(in srgb,var(--blue) 45%,var(--blue2))}.col.sel .b{background:var(--blue)}
+.col.off .b{background:repeating-linear-gradient(135deg,#e3e8f0 0 5px,#f2f5fa 5px 10px)}.col.off:hover .b{background:repeating-linear-gradient(135deg,#cfd8e6 0 5px,#e9eef6 5px 10px)}.col.off.sel .b{background:#9aa6b8}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:10px}.legend2 span{display:flex;align-items:center;gap:6px}.legend2 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.act .ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:620px){.act .ts{grid-template-columns:1fr}}
+.act .ts>div{background:var(--soft);border-radius:14px;padding:12px 14px}.act .ts .l{color:var(--muted);font-size:13px;font-weight:500}.act .ts .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.act .ts .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.act .flag{margin-top:12px;background:#fff6ec;border:1px solid #fde2c2;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5}.act .flag b{font-weight:600}
+.act .chk{margin-top:12px}.act .chk h3{font-size:15px;font-weight:600;margin:0 0 4px}.act .chk .row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.act .chk .row:first-of-type{border-top:0}.act .chk .row span{color:var(--muted)}
+.act .note{margin-top:12px;color:var(--muted);font-size:12.5px}
 .vl{font-size:12px;text-align:center;color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}.col.sel .vl{color:var(--ink);font-weight:700}
 .xl{display:flex;gap:5px;margin-top:8px}.xl span{flex:1;text-align:center;color:var(--muted);font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden}
 .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:12px;border-radius:10px;padding:7px 10px;white-space:nowrap;pointer-events:none;z-index:3;display:none}
@@ -232,7 +240,7 @@ h2{font-size:19px;margin:0;font-weight:700}
       <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button><button data-d="c">Custom</button></div></div>
     <div class="range" id="custom" hidden><div class="dl">From <input type="date" id="cFrom"></div><div class="dl">To <input type="date" id="cTo"></div></div>
     <div class="split">
-      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div></div>
+      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div><div class="legend2" id="legend2" hidden><span><i style="background:var(--blue2)"></i>Site diary day</span><span><i style="background:repeating-linear-gradient(135deg,#e3e8f0 0 3px,#f2f5fa 3px 6px)"></i>No site diary</span></div></div>
       <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
     </div>
   </section>
@@ -264,6 +272,10 @@ h2{font-size:19px;margin:0;font-weight:700}
 .co2f{margin-top:12px;color:var(--muted);font-size:12.5px}
 
 </style>
+  <section class="card act" id="activity" style="margin-bottom:16px">
+    <div class="ch"><h2>Site activity</h2><div class="key">BuildPass</div></div>
+    <div id="actBody"></div>
+  </section>
   <section class="card" id="months">
     <div class="ch"><h2>Month by month</h2><div class="key" id="key"></div></div>
     <div id="monthRows"></div>
@@ -351,8 +363,9 @@ function chart() {
   $('rangeTxt').textContent = nice(days[0], {day:'numeric', month:'short'}) + ' to ' + nice(last, {day:'numeric', month:'short'}) + ' · ' + f2(days.reduce((s,d) => s + dayTotal(d), 0)) + ' kWh';
   $('bars').innerHTML = days.map(d => { const t = dayTotal(d);
     const parts = DATA.devices.map(p => `${esc(p)} ${f2((byDay[d]||{})[p] || 0)}`).join(' · ');
-    return `<div class="col${d === selected ? ' sel' : ''}" data-d="${d}"><div class="tip">${nice(d,{weekday:'short',day:'numeric',month:'short'})} · <b>${f2(t)} kWh</b><br>${parts}</div>${short ? `<div class="vl">${t ? t.toFixed(1) : ''}</div>` : ''}<div class="b" style="height:${t / max * 88}%"></div></div>`; }).join('');
+    return `<div class="col${d === selected ? ' sel' : ''}${isOff(d) ? ' off' : ''}" data-d="${d}"><div class="tip">${nice(d,{weekday:'short',day:'numeric',month:'short'})} · <b>${f2(t)} kWh</b><br>${parts}${isOff(d) ? '<br>No site diary' : ''}</div>${short ? `<div class="vl">${t ? t.toFixed(1) : ''}</div>` : ''}<div class="b" style="height:${t / max * 88}%"></div></div>`; }).join('');
   const every = Math.ceil(days.length / 10);
+  $('legend2').hidden = !days.some(isOff);
   $('xl').innerHTML = days.map((d,i) => `<span>${i % every ? '' : short ? nice(d,{weekday:'short'}) + '<br>' + nice(d,{day:'numeric'}) : nice(d,{day:'numeric',month:'numeric'})}</span>`).join('');
   $('bars').querySelectorAll('.col').forEach(c => c.onclick = () => { selected = selected === c.dataset.d ? null : c.dataset.d; chart(); });
   dayCard();
@@ -403,7 +416,30 @@ function carbon() {
   $('co2m').innerHTML = mths.map(m => `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}</div></div>
     <div class="stack" style="width:${mt(m) / mx * 100}%"><i style="width:100%"></i></div><div class="n"><b>${kg(mt(m))} kg</b></div></div>`).join('');
 }
-function renderAll() { index(); tiles(); chart(); months(); carbon(); }
+
+// ---- site activity: BuildPass site diary days (and sign-on headcount when uploaded) ----
+DATA.siteDays = DATA.siteDays || []; DATA.people = DATA.people || {};
+let SITE = new Set(DATA.siteDays);
+const siteSpan = () => { const a = [...SITE].sort(); return a.length ? [a[0], a[a.length - 1]] : null; };
+const isOff = d => { const sp = siteSpan(); return !!sp && d >= sp[0] && d <= sp[1] && !SITE.has(d); };
+function activity() {
+  const sp = siteSpan(), el = $('actBody'), SO = DATA.devices.find(p => /office/i.test(p)) || DATA.devices[0];
+  if (!sp) { el.innerHTML = '<div class="sub">Upload a BuildPass site diary export with Upload Data to compare power use on worked and non-worked days.</div>'; return; }
+  const days = []; for (let d = sp[0]; d <= sp[1] && d <= today; d = add(d, 1)) days.push(d);
+  const so = d => (byDay[d] || {})[SO] || 0, on = days.filter(d => SITE.has(d)), off = days.filter(d => !SITE.has(d));
+  const sum = a => a.reduce((x, d) => x + so(d), 0), avg = a => a.length ? sum(a) / a.length : 0, offK = sum(off);
+  const check = off.filter(d => so(d) > 1).sort((a, b) => so(b) - so(a));
+  const pd = days.filter(d => DATA.people[d]), ppl = pd.reduce((a, d) => a + DATA.people[d], 0);
+  el.innerHTML = `<div class="ts">
+      <div><div class="l">Site diary days</div><div class="v">${on.length}<small>of ${days.length} days</small></div></div>
+      <div><div class="l">${esc(SO)}, per site day</div><div class="v">${f2(avg(on))}<small>kWh avg</small></div></div>
+      <div><div class="l">${esc(SO)}, per non-site day</div><div class="v">${f2(avg(off))}<small>kWh avg</small></div></div></div>
+    <div class="flag">The ${esc(SO)} used <b>${f2(offK)} kWh (${kg(offK)} kg CO₂-e)</b> on the ${off.length} days with no site diary, ${sum(days) ? Math.round(offK / sum(days) * 100) : 0}% of its use. Only Peach staff use the ${esc(SO)}, so this is mostly power left on with nobody there.</div>
+    ${ppl ? `<div class="flag" style="background:#eefaf3;border-color:#cdeedc">${esc(SO)} used <b>${f2(sum(pd) / ppl)} kWh per Peach staff day</b> (${ppl} Peach sign-ons over ${pd.length} day${pd.length === 1 ? '' : 's'}).</div>` : ''}
+    ${check.length ? `<div class="chk"><h3>Worth checking</h3>${check.map(d => `<div class="row"><b>${nice(d, {weekday:'short', day:'numeric', month:'short'})}</b><span>${f2(so(d))} kWh with no site diary</span></div>`).join('')}</div>` : ''}
+    <div class="note">Site diary days from BuildPass, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Striped bars in Usage are days with no site diary. Upload a newer BuildPass diary or sign-on export with Upload Data.</div>`;
+}
+function renderAll() { index(); tiles(); chart(); months(); carbon(); activity(); }
 renderAll();
 
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -485,10 +521,38 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     return {added, kept}; };
   let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   if (Object.keys(stored).length && merge(stored).added) renderAll();
+
+  // BuildPass exports: site diary (Diary Date) and sign-on (Sign On Date, Person, Company)
+  const BPKEY = 'energy-buildpass-v1';
+  const toIso = v => { v = (v || '').trim(); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+    m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : ''; };
+  const rows = t => t.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+  let bp = {days:[], people:{}}; try { bp = Object.assign(bp, JSON.parse(localStorage.getItem(BPKEY) || '{}')); } catch (e) {}
+  const applyBp = () => { bp.days.forEach(d => SITE.add(d)); Object.assign(DATA.people, bp.people); };
+  if (bp.days.length || Object.keys(bp.people).length) { applyBp(); renderAll(); }
+  function bpUpload(text, name) {
+    const r = rows(text), h = (r[0] || []).map(x => x.toLowerCase());
+    const iD = h.indexOf('diary date'), iS = h.indexOf('sign on date'), iP = h.indexOf('person'), iC = h.indexOf('company');
+    if (iD < 0 && iS < 0) return false;
+    if (iD >= 0) { const ds = [...new Set(r.slice(1).map(x => toIso(x[iD])).filter(Boolean))];
+      if (!ds.length) { msg.textContent = name + ' has no diary dates in it.'; return true; }
+      const n = ds.filter(d => !SITE.has(d)).length; bp.days = [...new Set([...bp.days, ...ds])];
+      msg.textContent = n ? 'Added ' + n + ' site diary day' + (n === 1 ? '' : 's') + ' from ' + name + '. Saved in this browser only.' : 'All ' + ds.length + ' diary days in ' + name + ' were already in the tracker.'; }
+    else { const per = {};
+      r.slice(1).forEach(x => { const d = toIso(x[iS]); if (!d || !(x[iP] || '').trim()) return; if (iC >= 0 && !/peach/i.test(x[iC] || '')) return; (per[d] ??= new Set()).add(x[iP]); });
+      const ks = Object.keys(per);
+      if (!ks.length) { msg.textContent = name + " has no Peach sign-ons in it. The rows may be blank: try exporting it again from BuildPass."; return true; }
+      ks.forEach(d => { bp.people[d] = per[d].size; SITE.add(d); });
+      msg.textContent = 'Added Peach sign-ons for ' + ks.length + ' day' + (ks.length === 1 ? '' : 's') + ' from ' + name + '. Saved in this browser only.'; }
+    try { localStorage.setItem(BPKEY, JSON.stringify(bp)); } catch (e) {}
+    applyBp(); renderAll(); return true;
+  }
   $('uploadBtn').onclick = () => $('uploadFile').click();
   $('uploadFile').onchange = async () => {
     const f = $('uploadFile').files[0]; if (!f) return;
-    const map = parse(await f.text()); msg.hidden = false;
+    const text = await f.text(); msg.hidden = false;
+    if (bpUpload(text, f.name)) { $('uploadFile').value = ''; return; }
+    const map = parse(text);
     if (!Object.keys(map).length) { msg.textContent = "Couldn't find dates and kWh in " + f.name + '. Use a CSV with a date column and a kWh column.'; $('uploadFile').value = ''; return; }
     const {added, kept} = merge(map); Object.assign(stored, map);
     try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {}
@@ -586,7 +650,7 @@ function countUp(root) {
     requestAnimationFrame(step); });
 }
 {
-  const secs = [...document.querySelectorAll('main > section, main > .card, .tiles > .tile, #months, #usage, #carbon')];
+  const secs = [...document.querySelectorAll('main > section, main > .card, .tiles > .tile, #months, #usage, #carbon, #activity')];
   const seen = new Set();
   secs.forEach(el => { if (seen.has(el)) return; seen.add(el); el.classList.add('rv'); });
   let n = 0;
