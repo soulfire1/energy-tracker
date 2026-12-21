@@ -121,8 +121,9 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mf{display:flex;justify-content:flex-end;gap:10px}.mf .up{margin:0}
 #report{display:none}
 @media print{
-  @page{size:A4 portrait;margin:12mm 10mm}
-  body>*:not(#report){display:none!important}
+  @page{size:A3 portrait;margin:10mm}
+  html:not(.pagepdf) body>*:not(#report){display:none!important}
+  html.pagepdf #report{display:none!important}
   html,body{width:auto!important;min-width:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
   #report{display:block;width:176mm!important;max-width:176mm;margin:0 auto!important;padding:0!important;overflow:visible}
   #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -245,7 +246,7 @@ main.dv>.hero,main.dv>#usage,main.dv>#activity,main.dv>#months,main.dv>#carbon,m
 .dl input[type=time]{font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
 </style>
 <main>
-  <div class="hi"><div><h1>2570 - DPV Health Craigieburn</h1></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
+  <div class="hi"><div><h1>2570 - DPV Health Craigieburn</h1><div class="sub" id="prHead" hidden></div></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
   <div class="tabs vtabs" id="vtabs" role="tablist"><button type="button" role="tab" data-v="ov" class="on" aria-selected="true">Overview</button><button type="button" role="tab" data-v="dev" aria-selected="false">Devices</button></div>
   <section class="hero">
     <div class="card now" id="nowCard">
@@ -827,6 +828,33 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     a.download = `2570-energy-${ds[0]}-to-${ds[ds.length - 1]}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
   };
+  // PDF = the page itself, set to the chosen dates, printed on A3 so the desktop layout fits (scales to A4 cleanly)
+  const PCSS = `@media print{
+    html,body{background:#fff!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    *,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important}
+    .top{position:static!important;backdrop-filter:none!important}#pickBtn svg{display:none!important}.menu,.top .chev,#vtabs,#tabs,#custom,#dayHint,.addold,#devices,.modal,.tip,.live,.foot,.wx{display:none!important}
+    #prHead{display:block!important;margin-top:6px;font-size:15px}
+    main{padding-top:14px!important;zoom:.68;max-width:none!important}.top{zoom:.68}
+    .now{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:20px!important;margin-inline:0!important;padding:20px!important}
+    .now .lab,.now .rate,.watts small{opacity:1!important;color:var(--muted)}.watts{color:var(--ink)}
+    .pl .tr{background:var(--soft)!important}.pl .tr i{background:var(--blue)!important}
+    .card,.hero,.tile{break-inside:avoid;page-break-inside:avoid}
+    .split{grid-template-columns:minmax(0,1fr) 270px!important}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}.act .ts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    .co2g{grid-template-columns:220px minmax(0,1fr)!important;justify-items:stretch!important}
+    .now{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,520px)!important;column-gap:40px;align-items:center}.now .lab{grid-column:1/-1}.now .plugs{grid-column:2;grid-row:2/4;margin-top:0!important;width:100%;max-width:none!important}
+    html.no-co2 #carbon,html.no-kwh #usage,html.no-kwh #months,html.no-kwh #activity{display:none!important}}`;
+  const pagePdf = (a, b, ds, o) => {
+    const keep = {span, cFrom, cTo, selected}, st = document.createElement('style'), H = document.documentElement;
+    st.textContent = PCSS; document.head.appendChild(st);
+    H.classList.add('pagepdf'); H.classList.toggle('no-co2', !o.co2); H.classList.toggle('no-kwh', !o.kwh);
+    $('prHead').textContent = `Energy report · ${nice(a, {day:'numeric', month:'short', year:'numeric'})} to ${nice(b, {day:'numeric', month:'short', year:'numeric'})} · ${ds.length} day${ds.length === 1 ? '' : 's'} · Generated ${nice(today, {day:'numeric', month:'short', year:'numeric'})}`;
+    span = -1; cFrom = a; cTo = b; selected = null; QUIET = true; chart();
+    document.querySelectorAll('.rv').forEach(x => x.classList.add('in'));
+    const done = () => { window.removeEventListener('afterprint', done); st.remove(); H.classList.remove('pagepdf', 'no-co2', 'no-kwh');
+      ({span, cFrom, cTo, selected} = keep); QUIET = true; chart(); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 60);
+  };
   const pdf = (ds, proj, o) => { const m = o.kwh ? 1 : EF, U = o.kwh ? 'kWh' : 'kg CO₂-e', u = o.kwh ? 'kWh' : 'kg';
     const per = p => ds.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0);
     const tot = DATA.devices.reduce((a,p) => a + per(p), 0);
@@ -880,7 +908,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const ds = span2(a, b), proj = $('eProj').selectedOptions[0].text, f = document.querySelector('input[name=efmt]:checked').value, o = {kwh: $('eKwh').checked, co2: $('eCo2').checked};
     if (!o.kwh && !o.co2) return;
     close();
-    f === 'csv' ? csv(ds, proj, o) : pdf(ds, proj, o);
+    f === 'csv' ? csv(ds, proj, o) : pagePdf(a, b, ds, o);
     if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.');
   };
 }
