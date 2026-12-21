@@ -60,11 +60,11 @@ button{font:inherit;color:inherit}
 </style>
 <style>
 /* arriving from PEACH Innovator: continue the white sheet into the page */
-html.arrive body{animation:arrive .5s cubic-bezier(.2,.8,.2,1) both}
+html.arrive body{animation:arrive .5s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){html.arrive body{animation:none}}
 </style>
-<script>try{if(sessionStorage.getItem('nzArrive')){sessionStorage.removeItem('nzArrive');document.documentElement.classList.add('arrive');}}catch(e){}</script>
+<script>try{if(sessionStorage.getItem('nzArrive')){sessionStorage.removeItem('nzArrive');document.documentElement.classList.add('arrive');setTimeout(function(){document.documentElement.classList.remove('arrive');},700);}}catch(e){}</script>
 </head>
 <body>
 
