@@ -58,6 +58,13 @@ button{font:inherit;color:inherit}
 .wxv{animation:fade .5s ease-out}
 @media print{.rv{opacity:1!important;animation:none!important}}
 </style>
+<style>
+/* arriving from PEACH Innovator: continue the white sheet into the page */
+html.arrive body{animation:arrive .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html.arrive body{animation:none}}
+</style>
+<script>try{if(sessionStorage.getItem('nzArrive')){sessionStorage.removeItem('nzArrive');document.documentElement.classList.add('arrive');}}catch(e){}</script>
 </head>
 <body>
 
