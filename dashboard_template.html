@@ -603,12 +603,14 @@ async function ctl(path, body) {
 }
 // read the schedules that are actually set on each plug in Tuya
 if (CTRL) fetch(LIVE_URL.replace(/\/$/, '') + '/schedules', {cache: 'no-store'}).then(r => r.json()).then(j => {
-  if (!j.ok || !j.schedules) return; Object.entries(j.schedules).forEach(([p, s]) => { SCHED[p] = s; }); saveDev(); devices(); }).catch(() => {});
+  if (!j.ok || !j.schedules) return; Object.entries(j.schedules).forEach(([p, s]) => { if (s && !s.error && Array.isArray(s.days)) SCHED[p] = s; else if (s && s.error) SERR[p] = s.error; }); saveDev(); devices(); }).catch(() => {});
+const SERR = {};
 let SP = null;
-const openSched = p => { SP = p; const s = SCHED[p] || {on: true, from: '06:30', to: '17:30', days: [0, 1, 2, 3, 4]};
+const openSched = p => { SP = p; const s = Object.assign({on: true, from: '06:30', to: '17:30', days: [0, 1, 2, 3, 4]}, SCHED[p] && Array.isArray(SCHED[p].days) ? SCHED[p] : {});
   $('schTitle').textContent = p + ' schedule'; $('sOn').checked = s.on; $('sFrom').value = s.from; $('sTo').value = s.to;
   $('sDays').querySelectorAll('button').forEach(b => b.classList.toggle('on', s.days.includes(+b.dataset.i)));
   $('sNote').textContent = (/kitchen/i.test(p) ? "If a fridge runs through this plug, don't schedule it off overnight or on weekends. " : '') + (CTRL ? 'Saves to Tuya, so the plug switches itself even with this page closed.' : "Saved in this browser only. The plug won't switch by itself until the tracker is linked to Tuya.");
+  if (SERR[p]) $('sNote').textContent += ' Tuya said: ' + SERR[p];
   $('sPin').value = PIN; $('sPinF').hidden = !CTRL || !!PIN; $('sNowOn').hidden = $('sNowOff').hidden = !CTRL;
   $('schModal').hidden = false; $('sOn').focus(); };
 const closeSched = () => { $('schModal').hidden = true; SP = null; };
