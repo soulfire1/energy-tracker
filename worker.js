@@ -23,7 +23,7 @@ const HOSTS = {
   sg: "openapi-sg.iotbing.com",
   cn: "openapi.tuyacn.com",
 };
-const ALLOWED_ORIGIN = "https://soulfire1.github.io";
+const ORIGINS = ["https://peach.construction", "https://www.peach.construction", "https://soulfire1.github.io"];
 const CATEGORY = "peach_sched";
 
 let token = null, tokenExpiry = 0;
@@ -126,7 +126,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cors = {
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Origin": ORIGINS.includes(request.headers.get("Origin")) ? request.headers.get("Origin") : ORIGINS[0],
+      "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, X-Pin",
       "Cache-Control": "no-store",

@@ -56,11 +56,19 @@ payload = {
     "updated": datetime.datetime.now(MEL).strftime("%a %d %b %Y, %I:%M %p"),
 }
 tpl = open(os.path.join(HERE, "dashboard_template.html")).read()
-os.makedirs(os.path.join(HERE, "docs"), exist_ok=True)
-with open(os.path.join(HERE, "docs", "index.html"), "w") as f:
-    f.write(tpl.replace("__DATA__", json.dumps(payload)).replace("__LIVE_URL__", os.environ.get("LIVE_URL", "")))
-print("Dashboard written:", len(payload["daily"]), "device-days")
-
-# Copy the PEACH Innovator hub into the site at /innovator/
+# Site layout (so it can sit under peach.construction/innovator/):
+#   /innovator/                  PEACH Innovator hub
+#   /innovator/energy-tracker/   this tracker
+#   /                            redirects to the tracker (keeps old links working)
 import shutil
-shutil.copytree(os.path.join(HERE, "innovator"), os.path.join(HERE, "docs", "innovator"), dirs_exist_ok=True)
+DOCS = os.path.join(HERE, "docs")
+shutil.copytree(os.path.join(HERE, "innovator"), os.path.join(DOCS, "innovator"), dirs_exist_ok=True)
+os.makedirs(os.path.join(DOCS, "innovator", "energy-tracker"), exist_ok=True)
+with open(os.path.join(DOCS, "innovator", "energy-tracker", "index.html"), "w") as f:
+    f.write(tpl.replace("__DATA__", json.dumps(payload)).replace("__LIVE_URL__", os.environ.get("LIVE_URL", "")))
+with open(os.path.join(DOCS, "index.html"), "w") as f:
+    f.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Energy Tracking</title>'
+            '<meta http-equiv="refresh" content="0; url=innovator/energy-tracker/">'
+            '<script>location.replace("innovator/energy-tracker/" + location.hash)</script></head>'
+            '<body><a href="innovator/energy-tracker/">Energy Tracking</a></body></html>')
+print("Dashboard written:", len(payload["daily"]), "device-days")

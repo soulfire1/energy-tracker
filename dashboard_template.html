@@ -172,7 +172,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <div class="top" id="top"><div class="in">
   <div class="menu" id="menu"><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drop"><i></i><i></i><i></i></button>
     <div class="drop" id="drop" role="menu">
-      <a href="innovator/" target="_top" role="menuitem">PEACH Innovator<span>Home</span></a>
+      <a href="../" target="_top" role="menuitem">PEACH Innovator<span>Home</span></a>
       <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
       <a href="#devices" role="menuitem" data-m>Devices<span>Per plug</span></a>
       <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
@@ -909,7 +909,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     if (!o.kwh && !o.co2) return;
     close();
     f === 'csv' ? csv(ds, proj, o) : pagePdf(a, b, ds, o);
-    if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.');
+    if (!live) note('Export works on the live tracker (peach.construction/innovator/energy-tracker). This Claude copy can\'t print or download.');
   };
 }
 
