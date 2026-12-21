@@ -18,6 +18,46 @@ button{font:inherit;color:inherit}
 .ico{width:18px;height:18px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* custom dropdowns and calendars */
+.cs select[hidden],.cs input[hidden]{display:none!important}
+.dl{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13px;font-weight:500}
+.range .dl{flex-direction:row;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.cs{position:relative}
+.csb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.csb:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.csb[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2)}
+.csb svg{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .2s}.csb[aria-expanded=true] .chev{transform:rotate(180deg)}
+.range .csb{border-radius:999px;min-height:36px;padding:6px 12px;font-size:14px}
+.csl{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.14);padding:6px;animation:pop .16s ease-out}
+.csl button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:500}
+.csl button:hover{background:var(--soft)}.csl button[aria-selected=true]{background:var(--blue2);color:var(--blue);font-weight:600}
+.cal{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:292px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(15,23,42,.16);padding:12px;animation:pop .16s ease-out}
+.cal.r{left:auto;right:0}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+.calh button{border:0;background:var(--soft);width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center}.calh button:hover{background:var(--blue2)}.calh button:disabled{opacity:.35;cursor:default}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calg span{font-size:11px;color:var(--muted);font-weight:600;padding:4px 0}
+.calg button{border:0;background:none;height:36px;border-radius:50%;cursor:pointer;font-size:13px;font-variant-numeric:tabular-nums;transition:background .12s}
+.calg button:hover:not(:disabled){background:var(--soft)}.calg button.td{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.calg button.on{background:var(--blue);color:#fff;font-weight:600}.calg button:disabled{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
+.calf{display:flex;justify-content:space-between;margin-top:8px}.calf button{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px}.calf button:hover{background:var(--blue2)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fill{from{width:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes zoom{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.rv{opacity:0}.rv.in{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+.b{transform-origin:bottom;animation:grow .55s cubic-bezier(.2,.7,.2,1) both}
+.stack{animation:fill .8s cubic-bezier(.2,.7,.2,1) both}
+.tile{transition:transform .2s,box-shadow .2s}.tile:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.08)}
+.up,.tabs button,.chips2 button,.pickbtn{transition:transform .15s,background .15s,box-shadow .15s,opacity .15s}.up:active,.chips2 button:active{transform:scale(.97)}
+.modal:not([hidden]){animation:fade .18s ease-out}.modal:not([hidden]) .mbox{animation:zoom .22s cubic-bezier(.2,.7,.2,1)}
+.wxv{animation:fade .5s ease-out}
+@media print{.rv{opacity:1!important;animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -42,7 +82,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .addold{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:20px}.addold .msg{flex-basis:100%}
 .up.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.up.ghost:hover{background:var(--soft);opacity:1}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
-.mbox{background:var(--card);border-radius:20px;width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.mbox{background:var(--card);border-radius:20px;width:min(540px,100%);padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+@media(max-height:760px),(max-width:600px){.mbox{max-height:calc(100vh - 32px);overflow:auto}}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.mh h2{font-size:20px}
 .x{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;line-height:1}
 .fld{display:block;font-weight:600;font-size:14px;margin-bottom:16px}
@@ -57,18 +98,29 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media print{
   @page{size:A4 portrait;margin:14mm}
   body>*:not(#report){display:none!important}
-  #report{display:block;color:#111;font-size:11pt}
+  #report{display:block}
   #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-#report .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:14px}
-#report .rh img{height:16px}#report h1{font-size:20pt;margin:6px 0 2px}#report .rm{color:#555;font-size:10pt}
-#report .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}#report .rk div{border:1px solid #ddd;border-radius:8px;padding:8px}#report .rk b{display:block;font-size:15pt}#report .rk span{color:#555;font-size:9pt}
-#report h3{font-size:12pt;margin:16px 0 6px}
-#report table{width:100%;border-collapse:collapse;font-size:9.5pt}#report th,#report td{border-bottom:1px solid #e3e3e3;padding:4px 6px;text-align:right}#report th:first-child,#report td:first-child{text-align:left}#report th{background:#f1f3f6}
-#report tr{break-inside:avoid}
-#report .rb{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #999}#report .rb i{flex:1;background:#2f6fdf;min-height:1px}
-#report .rx{display:flex;justify-content:space-between;color:#555;font-size:8pt;margin-top:3px}
-#report .rf{margin-top:16px;color:#777;font-size:8pt}
+#report{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);font-size:10pt;line-height:1.45}
+#report .rband{background:linear-gradient(160deg,#2f6fdf,#1d4fb0);color:#fff;border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#report .rband .rl{font-size:9pt;font-weight:600;opacity:.85}#report .rband h1{font-size:19pt;font-weight:600;letter-spacing:-.01em;margin:4px 0 4px;line-height:1.15}
+#report .rband .rd{font-size:9.5pt;opacity:.9}#report .rlogo{height:14px;filter:invert(1);margin-top:4px}
+#report .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#report .rk div{background:var(--soft);border-radius:12px;padding:10px 12px}#report .rk b{display:block;font-size:16pt;font-weight:600;letter-spacing:-.01em}#report .rk span{color:var(--muted);font-size:8.5pt}
+#report .rc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;break-inside:avoid}
+#report .rc.long{break-inside:auto}
+#report h3{font-size:11.5pt;font-weight:600;margin:0 0 8px}
+#report .pr{display:grid;grid-template-columns:110px 1fr 96px 40px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}#report .pr:first-of-type{border-top:0}
+#report .pr .sw{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}
+#report .pr .tr{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}#report .pr .tr i{display:block;height:100%;border-radius:5px}
+#report .pr b,#report .pr span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#report .pr span:last-child{color:var(--muted)}
+#report .rb{display:flex;align-items:flex-end;gap:2px;height:110px}#report .rb i{flex:1;background:#2f6fdf;border-radius:3px 3px 1px 1px;min-height:2px}
+#report .rx{display:flex;justify-content:space-between;color:var(--muted);font-size:8pt;margin-top:4px}
+#report table{width:100%;border-collapse:collapse;font-size:9pt;font-variant-numeric:tabular-nums}
+#report th,#report td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}#report th:first-child,#report td:first-child{text-align:left}
+#report th{background:var(--soft);font-weight:600;color:var(--muted);font-size:8.5pt}#report thead th:first-child{border-radius:8px 0 0 8px}#report thead th:last-child{border-radius:0 8px 8px 0}
+#report tr{break-inside:avoid}#report tr.tot td{font-weight:600;border-bottom:0;border-top:2px solid var(--line)}
+#report .rf{margin-top:10px;color:var(--muted);font-size:8pt;text-align:center}
 .addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
 </style>
 <div class="top"><div class="in">
@@ -155,7 +207,7 @@ h2{font-size:19px;margin:0;font-weight:700}
   <section class="card" id="usage" style="margin-bottom:16px">
     <div class="ch"><div><h2>Usage</h2><div class="sub" id="rangeTxt"></div></div>
       <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button><button data-d="c">Custom</button></div></div>
-    <div class="range" id="custom" hidden><label>From <input type="date" id="cFrom"></label><label>To <input type="date" id="cTo"></label></div>
+    <div class="range" id="custom" hidden><div class="dl">From <input type="date" id="cFrom"></div><div class="dl">To <input type="date" id="cTo"></div></div>
     <div class="split">
       <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div></div>
       <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
@@ -187,10 +239,10 @@ h2{font-size:19px;margin:0;font-weight:700}
 <div class="modal" id="expModal" hidden role="dialog" aria-modal="true" aria-labelledby="expTitle">
   <div class="mbox">
     <div class="mh"><h2 id="expTitle">Export report</h2><button class="x" id="expX" type="button" aria-label="Close">&times;</button></div>
-    <label class="fld">Project<select id="eProj"><option value="2570">2570 - DPV Health Craigieburn</option></select></label>
+    <div class="fld">Project<select id="eProj"><option value="2570">2570 - DPV Health Craigieburn</option></select></div>
     <div class="fld">Date range
       <div class="chips2" id="ePre"><button type="button" data-p="7">Last 7 days</button><button type="button" data-p="30">Last 30 days</button><button type="button" data-p="m">This month</button><button type="button" data-p="lm">Last month</button><button type="button" data-p="all">All time</button></div>
-      <div class="two"><label>From<input type="date" id="eFrom"></label><label>To<input type="date" id="eTo"></label></div>
+      <div class="two"><div class="dl">From<input type="date" id="eFrom"></div><div class="dl">To<input type="date" id="eTo"></div></div>
     </div>
     <div class="fld">Format
       <div class="opts"><label><input type="radio" name="efmt" value="pdf" checked><span>PDF report<small>A4 portrait: totals, each plug, daily chart and table</small></span></label>
@@ -308,7 +360,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
       const names = [...new Set([...DATA.devices, ...Object.keys(readings)])];
       const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
       const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
-      $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
+      tweenWatts(w);
       $('plugs').innerHTML = names.map(n => { const r = readings[n];
         const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
         return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
@@ -396,7 +448,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   const close = () => { $('expModal').hidden = true; $('expBtn').focus(); };
   $('expBtn').onclick = open; $('expX').onclick = close; $('expCancel').onclick = close;
   $('expModal').onclick = e => { if (e.target === $('expModal')) close(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('expModal').hidden) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('expModal').hidden && !document.querySelector('.csl,.cal')) close(); });
   $('ePre').querySelectorAll('button').forEach(b => b.onclick = () => preset(b.dataset.p));
   $('eFrom').onchange = $('eTo').onchange = () => { $('ePre').querySelectorAll('button').forEach(x => x.classList.remove('on')); sum(); };
 
@@ -418,23 +470,21 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const max = Math.max(.1, ...ds.map(dayTotal));
     const logo = document.querySelector('.peach')?.src;
     const fmt = (d, o) => nice(d, Object.assign({day:'numeric', month:'short'}, o || {}));
+    const days = ds.length, logoImg = logo ? `<img class="rlogo" src="${logo}" alt="Peach">` : '';
     $('report').innerHTML = `
-      <div class="rh"><div><div class="rm">Energy report</div><h1>${esc(proj)}</h1>
-        <div class="rm">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[ds.length-1],{year:'numeric'})} · ${ds.length} days · Generated ${fmt(today,{year:'numeric'})}</div></div>
-        ${logo ? `<img src="${logo}" alt="Peach">` : ''}</div>
-      <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / ds.length)}</b><span>kWh per day (avg)</span></div>
+      <div class="rband"><div><div class="rl">Energy report</div><h1>${esc(proj)}</h1>
+        <div class="rd">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[days-1],{year:'numeric'})} · ${days} day${days === 1 ? '' : 's'} · Generated ${fmt(today,{year:'numeric'})}</div></div>${logoImg}</div>
+      <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / days)}</b><span>kWh per day (avg)</span></div>
         <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div><b>${DATA.devices.length}</b><span>Plugs tracked</span></div></div>
-      <h3>By plug</h3>
-      <table><thead><tr><th>Plug</th><th>kWh</th><th>Share</th><th>Avg per day</th></tr></thead><tbody>
-        ${DATA.devices.map(p => `<tr><td>${esc(p)}</td><td>${f2(per(p))}</td><td>${tot ? Math.round(per(p) / tot * 100) : 0}%</td><td>${f2(per(p) / ds.length)}</td></tr>`).join('')}
-        <tr><td><b>Total</b></td><td><b>${f2(tot)}</b></td><td>100%</td><td>${f2(tot / ds.length)}</td></tr></tbody></table>
-      <h3>Daily use (kWh)</h3>
-      <div class="rb">${ds.map(d => `<i style="height:${dayTotal(d) / max * 100}%"></i>`).join('')}</div>
-      <div class="rx"><span>${fmt(ds[0])}</span><span>${fmt(ds[ds.length-1])}</span></div>
-      <h3>Day by day</h3>
-      <table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+      <div class="rc"><h3>By plug</h3>
+        ${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${tot ? per(p) / tot * 100 : 0}%;background:${col(p)}"></i></span><b>${f2(per(p))} kWh</b><span>${tot ? Math.round(per(p) / tot * 100) : 0}%</span></div>`).join('')}</div>
+      <div class="rc"><h3>Daily use (kWh)</h3>
+        <div class="rb">${ds.map(d => `<i style="height:${dayTotal(d) / max * 100}%"></i>`).join('')}</div>
+        <div class="rx"><span>${fmt(ds[0])}</span><span>${fmt(ds[days-1])}</span></div></div>
+      <div class="rc long"><h3>Day by day</h3>
+        <table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
         ${ds.map(d => `<tr><td>${nice(d,{weekday:'short',day:'numeric',month:'short'})}</td>${DATA.devices.map(p => `<td>${f2((byDay[d] || {})[p] || 0)}</td>`).join('')}<td><b>${f2(dayTotal(d))}</b></td></tr>`).join('')}
-      </tbody></table>
+        <tr class="tot"><td>Total</td>${DATA.devices.map(p => `<td>${f2(per(p))}</td>`).join('')}<td>${f2(tot)}</td></tr></tbody></table></div>
       <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate.</div>`;
     try { window.print(); } catch (e) {}
   };
@@ -446,6 +496,92 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.');
   };
 }
+
+// ---- motion: reveal sections, grow bars, count numbers up, tween the watts ----
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let wattsNow = 0;
+function tweenWatts(w) {
+  const el = $('watts'), from = wattsNow, t0 = performance.now(), dur = calm ? 0 : 700;
+  wattsNow = w;
+  const step = t => { const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+    el.innerHTML = Math.round(from + (w - from) * e).toLocaleString('en-AU') + '<small>W</small>'; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function countUp(root) {
+  if (calm) return;
+  root.querySelectorAll('.tile .v').forEach(v => { const n = v.firstChild; if (!n || n.nodeType !== 3) return;
+    const end = parseFloat(n.textContent.replace(/,/g, '')); if (!isFinite(end)) return;
+    const t0 = performance.now(), dur = 900;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      n.textContent = f2(end * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); });
+}
+{
+  const secs = [...document.querySelectorAll('main > section, main > .card, .tiles > .tile, #months, #usage')];
+  const seen = new Set();
+  secs.forEach(el => { if (seen.has(el)) return; seen.add(el); el.classList.add('rv'); });
+  let n = 0;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.style.setProperty('--d', (n++ % 6) * 70 + 'ms'); e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.08});
+  seen.forEach(el => io.observe(el));
+  countUp(document);
+  const stagger = () => $('bars').querySelectorAll('.b').forEach((b,i) => b.style.animationDelay = Math.min(i * 22, 500) + 'ms');
+  new MutationObserver(stagger).observe($('bars'), {childList:true}); stagger();
+}
+
+// ---- custom dropdowns (replace native <select>) ----
+const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+const closeAll = except => document.querySelectorAll('.csl,.cal').forEach(x => { if (x !== except) { x.remove(); } });
+document.addEventListener('click', e => { if (!e.target.closest('.cs')) { closeAll(); document.querySelectorAll('.csb[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded','false')); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); document.querySelectorAll('.csb[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded','false')); } });
+document.querySelectorAll('select').forEach(sel => {
+  const wrap = document.createElement('div'); wrap.className = 'cs';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'csb'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+  const label = () => btn.innerHTML = `<span>${esc(sel.selectedOptions[0]?.text || '')}</span>` + chev;
+  label(); sel.hidden = true; sel.after(wrap); wrap.append(btn, sel);
+  btn.onclick = () => { const open = btn.getAttribute('aria-expanded') === 'true'; closeAll(); document.querySelectorAll('.csb').forEach(b => b.setAttribute('aria-expanded','false'));
+    if (open) return; btn.setAttribute('aria-expanded', 'true');
+    const l = document.createElement('div'); l.className = 'csl'; l.setAttribute('role', 'listbox');
+    l.innerHTML = [...sel.options].map((o,i) => `<button type="button" role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}${o.selected ? '<span>✓</span>' : ''}</button>`).join('');
+    l.querySelectorAll('button').forEach(b => b.onclick = () => { sel.selectedIndex = +b.dataset.i; sel.dispatchEvent(new Event('change')); label(); closeAll(); btn.setAttribute('aria-expanded','false'); btn.focus(); });
+    wrap.append(l); l.querySelector('[aria-selected=true]')?.focus(); };
+  btn.focus = btn.focus.bind(btn);
+  sel.addEventListener('focus', () => btn.focus());
+});
+// keep focus on the custom button when code asks the hidden select for focus
+['eProj'].forEach(id => { const s = $(id); if (s) s.focus = () => s.parentElement.querySelector('.csb')?.focus(); });
+
+// ---- custom calendars (replace native date pickers) ----
+const calIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+document.querySelectorAll('input[type=date]').forEach(inp => {
+  const wrap = document.createElement('div'); wrap.className = 'cs';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'csb'; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+  const show = () => btn.innerHTML = `<span>${inp.value ? nice(inp.value, {day:'numeric', month:'short', year:'numeric'}) : 'Pick a date'}</span>` + calIco;
+  const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(inp, 'value', {get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); show(); }});
+  inp.hidden = true; inp.after(wrap); wrap.append(btn, inp); show();
+  btn.onclick = () => {
+    const open = btn.getAttribute('aria-expanded') === 'true'; closeAll(); document.querySelectorAll('.csb').forEach(b => b.setAttribute('aria-expanded','false'));
+    if (open) return; btn.setAttribute('aria-expanded', 'true');
+    const cal = document.createElement('div'); cal.className = 'cal' + (wrap.getBoundingClientRect().left + 292 > innerWidth - 8 ? ' r' : ''); cal.setAttribute('role', 'dialog');
+    let view = (inp.value || today).slice(0, 7);
+    const draw = () => {
+      const [y, m] = view.split('-').map(Number), first = new Date(Date.UTC(y, m - 1, 1)), startDow = first.getUTCDay();
+      const len = new Date(Date.UTC(y, m, 0)).getUTCDate(), mn = inp.min || '0000', mx = inp.max || '9999';
+      const prevOk = view > mn.slice(0, 7), nextOk = view < mx.slice(0, 7);
+      let cells = ['S','M','T','W','T','F','S'].map(d => `<span>${d}</span>`).join('') + '<i></i>'.repeat(startDow);
+      for (let d = 1; d <= len; d++) { const iso = `${view}-${String(d).padStart(2,'0')}`;
+        cells += `<button type="button" data-d="${iso}" class="${iso === inp.value ? 'on' : ''}${iso === today ? ' td' : ''}" ${iso < mn || iso > mx ? 'disabled' : ''}>${d}</button>`; }
+      cal.innerHTML = `<div class="calh"><button type="button" data-n="-1" aria-label="Previous month" ${prevOk ? '' : 'disabled'}>${chev.replace('m6 9 6 6 6-6','m15 6-6 6 6 6')}</button><span>${first.toLocaleDateString('en-AU', {month:'long', year:'numeric', timeZone:'UTC'})}</span><button type="button" data-n="1" aria-label="Next month" ${nextOk ? '' : 'disabled'}>${chev.replace('m6 9 6 6 6-6','m9 6 6 6-6 6')}</button></div>
+        <div class="calg">${cells}</div><div class="calf"><button type="button" data-t="today">Today</button><button type="button" data-t="close">Close</button></div>`;
+      cal.querySelectorAll('[data-n]').forEach(b => b.onclick = e => { e.stopPropagation(); const d = new Date(Date.UTC(y, m - 1 + +b.dataset.n, 1)); view = d.toISOString().slice(0, 7); draw(); });
+      cal.querySelectorAll('[data-d]').forEach(b => b.onclick = () => pick(b.dataset.d));
+      cal.querySelector('[data-t=today]').onclick = () => pick(today > mx ? mx : today);
+      cal.querySelector('[data-t=close]').onclick = () => { cal.remove(); btn.setAttribute('aria-expanded','false'); btn.focus(); };
+    };
+    const pick = d => { inp.value = d; inp.dispatchEvent(new Event('change')); cal.remove(); btn.setAttribute('aria-expanded','false'); btn.focus(); };
+    draw(); wrap.append(cal); cal.querySelector('.on, .td, [data-d]:not(:disabled)')?.focus();
+  };
+});
 }
 </script>
 </body>
