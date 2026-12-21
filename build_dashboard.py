@@ -27,28 +27,18 @@ if os.path.exists(imp):
             if k not in daily or "already logged" in r.get("source", ""):
                 daily[k] = daily.get(k, 0) + float(r["kwh"])
 
-# People on site per day from a BuildPass sign-on export (Sign On Date, Person, Company)
-people = {}
-so = os.path.join(HERE, "data", "sign_ons.csv")
-if os.path.exists(so):
-    with open(so, newline="", encoding="utf-8-sig") as f:
-        alls, peach = {}, {}
-        for r in csv.DictReader(f):
-            d, who = (r.get("Sign On Date") or "")[:10], (r.get("Person") or "").strip()
-            if len(d) == 10 and who:
-                alls.setdefault(d, set()).add(who)
-                if "peach" in (r.get("Company") or "").lower():
-                    peach.setdefault(d, set()).add(who)
-        if alls:
-            d0 = datetime.date.fromisoformat(min(alls)); d1 = datetime.date.fromisoformat(max(alls))
-            while d0 <= d1:
-                k = d0.isoformat(); people[k] = {"all": len(alls.get(k, ())), "peach": len(peach.get(k, ()))}; d0 += datetime.timedelta(days=1)
+# Days people were working on site, from BuildPass sign-on/sign-off exports (dates only, no names)
+worked = []
+wd = os.path.join(HERE, "data", "worked_days.csv")
+if os.path.exists(wd):
+    with open(wd, newline="") as f:
+        worked = sorted({r["date"] for r in csv.DictReader(f) if r.get("date")})
 
 payload = {
     "devices": sorted(devices),
     "daily": [{"device": k[0], "date": k[1], "kwh": round(v, 4)} for k, v in sorted(daily.items())],
     "rate": RATE,
-    "people": people,
+    "workedDays": worked,
     "updated": datetime.datetime.now(MEL).strftime("%a %d %b %Y, %I:%M %p"),
 }
 tpl = open(os.path.join(HERE, "dashboard_template.html")).read()

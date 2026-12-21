@@ -217,7 +217,7 @@ h2{font-size:19px;margin:0;font-weight:700}
 .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative}
 .b{border-radius:8px 8px 4px 4px;background:var(--blue2);min-height:4px;transition:background .15s}
 .col:hover .b{background:color-mix(in srgb,var(--blue) 45%,var(--blue2))}.col.sel .b{background:var(--blue)}
-.col.off .b{background:repeating-linear-gradient(135deg,#e3e8f0 0 5px,#f2f5fa 5px 10px)}.col.off:hover .b{background:repeating-linear-gradient(135deg,#cfd8e6 0 5px,#e9eef6 5px 10px)}.col.off.sel .b{background:#9aa6b8}
+.col.off .b{background:repeating-linear-gradient(135deg,#c9d2e0 0 4px,#f2f5fa 4px 8px)}.col.off:hover .b{background:repeating-linear-gradient(135deg,#cfd8e6 0 5px,#e9eef6 5px 10px)}.col.off.sel .b{background:#9aa6b8}
 .legend2{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:10px}.legend2 span{display:flex;align-items:center;gap:6px}.legend2 i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .act .ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:620px){.act .ts{grid-template-columns:1fr}}
 .act .ts>div{background:var(--soft);border-radius:14px;padding:12px 14px}.act .ts .l{color:var(--muted);font-size:13px;font-weight:500}.act .ts .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.act .ts .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
@@ -240,7 +240,7 @@ h2{font-size:19px;margin:0;font-weight:700}
       <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button><button data-d="c">Custom</button></div></div>
     <div class="range" id="custom" hidden><div class="dl">From <input type="date" id="cFrom"></div><div class="dl">To <input type="date" id="cTo"></div></div>
     <div class="split">
-      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div><div class="legend2" id="legend2" hidden><span><i style="background:var(--blue2)"></i>People on site</span><span><i style="background:repeating-linear-gradient(135deg,#e3e8f0 0 3px,#f2f5fa 3px 6px)"></i>Nobody signed on</span></div></div>
+      <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div><div class="legend2" id="legend2" hidden><span><i style="background:var(--blue2)"></i>People on site</span><span><i style="background:repeating-linear-gradient(135deg,#c9d2e0 0 3px,#f2f5fa 3px 6px)"></i>Nobody on site</span></div></div>
       <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
     </div>
   </section>
@@ -417,28 +417,27 @@ function carbon() {
     <div class="stack" style="width:${mt(m) / mx * 100}%"><i style="width:100%"></i></div><div class="n"><b>${kg(mt(m))} kg</b></div></div>`).join('');
 }
 
-// ---- site activity: people on site from BuildPass sign-ons ----
-DATA.people = DATA.people || {};                                         // date -> {all, peach}
-const pSpan = () => { const a = Object.keys(DATA.people).sort(); return a.length ? [a[0], a[a.length - 1]] : null; };
-const ppl = d => DATA.people[d] || {all:0, peach:0};
-const isOff = d => { const sp = pSpan(); return !!sp && d >= sp[0] && d <= sp[1] && !ppl(d).all; };
-const onSite = d => { const sp = pSpan(); return sp && d >= sp[0] && d <= sp[1] ? '<br>' + ppl(d).all + ' on site (' + ppl(d).peach + ' Peach)' : ''; };
+// ---- site activity: days people were working, from BuildPass sign-ons ----
+DATA.workedDays = DATA.workedDays || [];
+const WORK = new Set(DATA.workedDays);
+const pSpan = () => { const a = [...WORK].sort(); return a.length ? [a[0], a[a.length - 1] > today ? a[a.length - 1] : today] : null; };
+const inSpan = d => { const sp = pSpan(); return !!sp && d >= sp[0] && d <= sp[1]; };
+const isOff = d => inSpan(d) && !WORK.has(d);
+const onSite = d => inSpan(d) ? (WORK.has(d) ? '<br>People on site' : '<br>Nobody on site') : '';
 function activity() {
   const sp = pSpan(), el = $('actBody'), SO = DATA.devices.find(p => /office/i.test(p)) || DATA.devices[0];
-  if (!sp) { el.innerHTML = '<div class="sub">Upload a BuildPass sign-on export (Sign On Date, Person, Company) with Upload Data to see how many people were on site each day, kWh per person, and Site Office use on days with no Peach staff on site.</div>'; return; }
+  if (!sp) { el.innerHTML = '<div class="sub">Upload a BuildPass sign-on export with Upload Data to see which days people were on site.</div>'; return; }
   const days = []; for (let d = sp[0]; d <= sp[1] && d <= today; d = add(d, 1)) days.push(d);
-  const kwh = (d, p) => p ? (byDay[d] || {})[p] || 0 : dayTotal(d), sum = (a, p) => a.reduce((x, d) => x + kwh(d, p), 0);
-  const worked = days.filter(d => ppl(d).all), heads = worked.reduce((a, d) => a + ppl(d).all, 0);
-  const pDays = days.filter(d => ppl(d).peach), pHeads = pDays.reduce((a, d) => a + ppl(d).peach, 0);
-  const noPeach = days.filter(d => !ppl(d).peach), idle = sum(noPeach, SO);
-  const check = noPeach.filter(d => kwh(d, SO) > 1).sort((a, b) => kwh(b, SO) - kwh(a, SO));
+  const so = d => (byDay[d] || {})[SO] || 0, on = days.filter(d => WORK.has(d)), off = days.filter(d => !WORK.has(d));
+  const sum = a => a.reduce((x, d) => x + so(d), 0), avg = a => a.length ? sum(a) / a.length : 0, idle = sum(off);
+  const check = off.filter(d => so(d) > 1).sort((a, b) => so(b) - so(a));
   el.innerHTML = `<div class="ts">
-      <div><div class="l">People on site, per worked day</div><div class="v">${worked.length ? (heads / worked.length).toFixed(1) : '0'}<small>avg over ${worked.length} days</small></div></div>
-      <div><div class="l">Total use, per person per day</div><div class="v">${heads ? f2(sum(worked) / heads) : '0.00'}<small>kWh</small></div></div>
-      <div><div class="l">${esc(SO)}, per Peach staff day</div><div class="v">${pHeads ? f2(sum(pDays, SO) / pHeads) : '0.00'}<small>kWh</small></div></div></div>
-    ${noPeach.length ? `<div class="flag">On the ${noPeach.length} day${noPeach.length === 1 ? '' : 's'} with no Peach staff signed on, the ${esc(SO)} still used <b>${f2(idle)} kWh (${kg(idle)} kg CO₂-e)</b>. Only Peach staff use the ${esc(SO)}, so this is power used with none of them on site.</div>` : ''}
-    ${check.length ? `<div class="chk"><h3>Worth checking</h3>${check.map(d => `<div class="row"><b>${nice(d, {weekday:'short', day:'numeric', month:'short'})}</b><span>${f2(kwh(d, SO))} kWh, ${ppl(d).all} on site, no Peach staff</span></div>`).join('')}</div>` : ''}
-    <div class="note">People on site from BuildPass sign-ons, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Striped bars in Usage are days nobody signed on.</div>`;
+      <div><div class="l">Days with people on site</div><div class="v">${on.length}<small>of ${days.length} days</small></div></div>
+      <div><div class="l">${esc(SO)}, per working day</div><div class="v">${f2(avg(on))}<small>kWh avg</small></div></div>
+      <div><div class="l">${esc(SO)}, per day nobody was on site</div><div class="v">${f2(avg(off))}<small>kWh avg</small></div></div></div>
+    ${off.length ? `<div class="flag">On the ${off.length} days nobody was on site, the ${esc(SO)} used <b>${f2(idle)} kWh (${kg(idle)} kg CO₂-e)</b>, ${sum(days) ? Math.round(idle / sum(days) * 100) : 0}% of its use. That's power used with nobody there.</div>` : ''}
+    ${check.length ? `<div class="chk"><h3>Worth checking</h3>${check.map(d => `<div class="row"><b>${nice(d, {weekday:'short', day:'numeric', month:'short'})}</b><span>${f2(so(d))} kWh, nobody on site</span></div>`).join('')}</div>` : ''}
+    <div class="note">Working days from BuildPass sign-ons, ${nice(sp[0], {day:'numeric', month:'short'})} to ${nice(sp[1], {day:'numeric', month:'short'})}. Hatched bars in Usage are days nobody was on site.</div>`;
 }
 function renderAll() { index(); tiles(); chart(); months(); carbon(); activity(); }
 renderAll();
@@ -523,27 +522,24 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   if (Object.keys(stored).length && merge(stored).added) renderAll();
 
-  // BuildPass sign-on export (Sign On Date, Person, Company): people on site per day
-  const BPKEY = 'energy-signons-v1';
-  const toIso = v => { v = (v || '').trim(); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+  // BuildPass sign-on export: a day counts as worked if anyone signed on or off that day
+  const BPKEY = 'energy-worked-v1';
+  const toIso = v => { v = (v || '').trim().replace(/^'/, ''); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
     m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : ''; };
   const rows = t => t.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
-  let bp = {}; try { bp = JSON.parse(localStorage.getItem(BPKEY) || '{}'); } catch (e) {}
-  if (Object.keys(bp).length) { Object.assign(DATA.people, bp); renderAll(); }
+  let bp = []; try { bp = JSON.parse(localStorage.getItem(BPKEY) || '[]'); } catch (e) {}
+  if (bp.length) { bp.forEach(d => WORK.add(d)); renderAll(); }
   function bpUpload(text, name) {
     const r = rows(text), h = (r[0] || []).map(x => x.toLowerCase());
     if (h.includes('diary date')) { msg.textContent = 'Site diaries aren\'t used here. Upload the BuildPass sign-on export instead.'; return true; }
-    const iS = h.indexOf('sign on date'), iP = h.indexOf('person'), iC = h.indexOf('company');
-    if (iS < 0) return false;
-    const all = {}, pe = {};
-    r.slice(1).forEach(x => { const d = toIso(x[iS]), who = (x[iP] || '').trim(); if (!d || !who) return;
-      (all[d] ??= new Set()).add(who); if (iC >= 0 && /peach/i.test(x[iC] || '')) (pe[d] ??= new Set()).add(who); });
-    const ks = Object.keys(all).sort();
-    if (!ks.length) { msg.textContent = name + ' has no sign-ons in it. The rows are blank: try exporting it again from BuildPass.'; return true; }
-    for (let d = ks[0]; d <= ks[ks.length - 1]; d = add(d, 1)) bp[d] = {all: all[d] ? all[d].size : 0, peach: pe[d] ? pe[d].size : 0};
-    msg.textContent = 'Added people on site for ' + ks.length + ' day' + (ks.length === 1 ? '' : 's') + ' from ' + name + '. Saved in this browser only.';
+    const cols = ['sign on date', 'sign on time', 'sign off date', 'sign off time'].map(c => h.indexOf(c)).filter(i => i >= 0);
+    if (!cols.length) return false;
+    const ds = [...new Set(r.slice(1).flatMap(x => cols.map(i => toIso(x[i]))).filter(Boolean))];
+    if (!ds.length) { msg.textContent = name + ' has no sign-on or sign-off dates in it. Try exporting it again from BuildPass.'; return true; }
+    const n = ds.filter(d => !WORK.has(d)).length; bp = [...new Set([...bp, ...ds])];
+    msg.textContent = n ? 'Added ' + n + ' working day' + (n === 1 ? '' : 's') + ' from ' + name + '. Saved in this browser only.' : 'All ' + ds.length + ' working days in ' + name + ' were already in the tracker.';
     try { localStorage.setItem(BPKEY, JSON.stringify(bp)); } catch (e) {}
-    Object.assign(DATA.people, bp); renderAll(); return true;
+    bp.forEach(d => WORK.add(d)); renderAll(); return true;
   }
   $('uploadBtn').onclick = () => $('uploadFile').click();
   $('uploadFile').onchange = async () => {
