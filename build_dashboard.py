@@ -7,6 +7,7 @@ MEL = ZoneInfo("Australia/Melbourne")
 RATE = float(os.environ.get("RATE_C_PER_KWH", "30"))  # cents per kWh, change in the workflow file
 
 daily = {}  # (device, YYYY-MM-DD) -> kWh
+hourly = {}  # YYYY-MM-DD -> device -> 24 hourly kWh (only days the tracker logged itself)
 devices = set()
 path = os.path.join(HERE, "data", "readings.csv")
 if os.path.exists(path):
@@ -15,6 +16,8 @@ if os.path.exists(path):
             d = datetime.datetime.fromtimestamp(int(r["event_time_ms"]) / 1000, MEL).date().isoformat()
             devices.add(r["device"])
             daily[(r["device"], d)] = daily.get((r["device"], d), 0) + float(r["kwh"])
+            h = datetime.datetime.fromtimestamp(int(r["event_time_ms"]) / 1000, MEL).hour
+            hourly.setdefault(d, {}).setdefault(r["device"], [0.0] * 24)[h] += float(r["kwh"])
 
 # Older days typed in from the Grid Connect app / handbook (data/history_import.csv).
 # The tracker's own readings win: an imported day is added on top only for days marked as partial.
@@ -49,6 +52,7 @@ payload = {
     "rate": RATE,
     "workedDays": worked,
     "people": people,
+    "hourly": {d: {p: [round(x, 4) for x in v] for p, v in ds.items()} for d, ds in sorted(hourly.items())},
     "updated": datetime.datetime.now(MEL).strftime("%a %d %b %Y, %I:%M %p"),
 }
 tpl = open(os.path.join(HERE, "dashboard_template.html")).read()
