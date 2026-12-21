@@ -474,6 +474,8 @@ function dayCard() {
     return `<div class="row"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><b>${f2(k)}<small>${t ? Math.round(k / t * 100) : 0}%</small></b></div>`; }).join('');
 }
 
+// first tracked month started part-way through: say so
+const fromNote = m => { const f = Object.keys(byDay).sort()[0]; return f && f.startsWith(m) && f.slice(8) !== '01' ? `<br>From ${+f.slice(8)} ${nice(f, {month:'short'})}` : ''; };
 function months() {
   const ms = [...new Set(Object.keys(byDay).map(d => d.slice(0,7)))].sort().reverse();
   const per = (m,p) => Object.keys(byDay).filter(d => d.startsWith(m)).reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0);
@@ -481,7 +483,7 @@ function months() {
   const max = Math.max(1, ...ms.map(tot));
   $('key').innerHTML = DATA.devices.map(p => `<span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span>`).join('');
   $('monthRows').innerHTML = ms.length ? ms.map(m => { const t = tot(m);
-    return `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}</div></div>
+    return `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}${fromNote(m)}</div></div>
       <div class="stack" style="width:${t / max * 100}%" title="${DATA.devices.map(p => esc(p) + ' ' + f2(per(m,p))).join(' · ')}">${DATA.devices.map(p => `<i style="width:${t ? per(m,p) / t * 100 : 0}%;background:${col(p)}"></i>`).join('')}</div>
       <div class="n"><b>${f2(t)} kWh</b></div></div>`; }).join('') : '<div class="sub">No data yet.</div>';
 }
@@ -505,7 +507,7 @@ function carbon() {
   $('co2p').innerHTML = DATA.devices.map(p => `<div class="row"><span><i class="sw" style="background:${gcol(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${tot ? per(p) / tot * 100 : 0}%;background:${gcol(p)}"></i></span><b>${kg(per(p))} kg</b></div>`).join('');
   const mths = [...new Set(all.map(d => d.slice(0,7)))].sort().reverse();
   const mt = m => all.filter(d => d.startsWith(m)).reduce((a, d) => a + dayTotal(d), 0), mx = Math.max(1, ...mths.map(mt));
-  $('co2m').innerHTML = mths.map(m => `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}</div></div>
+  $('co2m').innerHTML = mths.map(m => `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}${fromNote(m)}</div></div>
     <div class="stack" style="width:${mt(m) / mx * 100}%"><i style="width:100%"></i></div><div class="n"><b>${kg(mt(m))} kg</b></div></div>`).join('');
 }
 
@@ -889,7 +891,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     // last 3 months, ending with the report's last month
     const m3 = [0, 1, 2].map(k => { const d = new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1 - k, 1)); return d.toISOString().slice(0, 7); });
     const mPer = (m, p) => Object.keys(byDay).filter(d => d.startsWith(m)).reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0), mTot = m => DATA.devices.reduce((x, p) => x + mPer(m, p), 0), mMax = Math.max(1, ...m3.map(mTot));
-    const mLbl = m => `<div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0, 4)}</div></div>`;
+    const mLbl = m => `<div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0, 4)}${fromNote(m)}</div></div>`;
     $('monH').textContent = 'Last 3 months';
     $('monthRows').innerHTML = m3.map(m => `<div class="mrow">${mLbl(m)}<div class="stack" style="width:${mTot(m) / mMax * 100}%">${DATA.devices.map(p => `<i style="width:${mTot(m) ? mPer(m, p) / mTot(m) * 100 : 0}%;background:${col(p)}"></i>`).join('')}</div><div class="n"><b>${m < first.slice(0, 7) ? 'Not tracked' : f2(mTot(m)) + ' kWh'}</b></div></div>`).join('');
     // carbon for the period
