@@ -123,7 +123,7 @@ footer img{height:12px;filter:invert(1);opacity:.6}
 <div class="missions" id="work">
   <div class="sec-h reveal"><h2>Current missions</h2><p>Two streams of work. One is already live on site; the other is still under wraps.</p></div>
   <div class="grid">
-    <a class="card nz reveal" id="netzero" href="https://soulfire1.github.io/energy-tracker/" target="_blank" rel="noopener" data-tilt>
+    <a class="card nz reveal" id="netzero" href="https://soulfire1.github.io/energy-tracker/" data-tilt>
       <div class="orb" aria-hidden="true"><svg viewBox="0 0 340 340">
         <circle class="ring r1" cx="170" cy="170" r="150"/><circle class="ring r3" cx="170" cy="170" r="128"/>
         <circle class="ring r2" id="nzRing" cx="170" cy="170" r="104"/>
@@ -232,9 +232,9 @@ function swipe(kind, text, mid, end) {
     }, 3200);
   });
 })();
-/* ---- open the tracker after the swipe (same tab if the browser blocks pop-ups) ---- */
+/* ---- open the tracker after the swipe (same tab) ---- */
 const nz = document.getElementById('netzero');
-nz.addEventListener('click', e => { e.preventDefault(); swipe('nz-s', 'Net Zero Mission', null, () => setTimeout(() => { const w = window.open(nz.href, '_blank'); if (w) w.opener = null; else location.href = nz.href; }, 150)); });
+nz.addEventListener('click', e => { e.preventDefault(); swipe('nz-s', 'Net Zero Mission', null, () => setTimeout(() => { location.href = nz.href; }, 150)); });
 const m = document.getElementById('mystery'); m.addEventListener('click', () => swipe('mx-s', 'Mission 02', null, tease)); m.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); swipe('mx-s', 'Mission 02', null, tease); } });
 </script>
 </body></html>
