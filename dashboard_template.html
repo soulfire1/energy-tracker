@@ -39,10 +39,14 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:640px){.brand{display:none}}
 .peach{margin-left:auto;height:18px;width:auto;flex:none}
 @media(max-width:640px){.peach{height:13px}}
-.addold{display:flex;flex-direction:column;align-items:center;margin-top:20px}.addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
+.addold{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:20px}.addold .msg{flex-basis:100%}
+.exp{position:relative}.up.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.up.ghost:hover{background:var(--soft);opacity:1}
+.expl{top:auto;bottom:calc(100% + 6px);left:auto;right:0}
+@media print{.top,.addold,.tabs,#dayHint,.range{display:none!important}body{background:#fff}.now{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-inline:0!important}.card,.tile{break-inside:avoid}}
+.addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
 </style>
 <div class="top"><div class="in">
-  <div class="brand"><span>Site Energy</span></div>
+  <div class="brand"><span>Energy Tracking</span></div>
   <div class="pick">
     <button class="pickbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="no">2570</span><b>DPV Health Craigieburn</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="list" id="pickList" hidden><button aria-current="true"><b>2570 · DPV Health Craigieburn</b><small id="pickPlugs"></small></button></div>
@@ -55,7 +59,7 @@ main{max-width:1180px;margin:0 auto;padding:22px 20px 48px}
 .hi{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin-bottom:18px}
 h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015em}
 .sub{color:var(--muted)}
-.wx{text-align:right}.wxv{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:2px}.wxv b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.wxv .sub{font-size:14px}
+.wx{text-align:right}.wxv{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:2px}.wxi{width:24px;height:24px;flex:none;align-self:center;color:var(--ink)}.wxv b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.wxv .sub{font-size:14px}
 @media(max-width:640px){.wx{text-align:left}.wxv{justify-content:flex-start}}
 .msg{background:var(--blue2);border-radius:12px;padding:10px 14px;margin-bottom:14px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:16px}
@@ -84,7 +88,7 @@ h1{font-size:30px;line-height:1.1;margin:0;font-weight:600;letter-spacing:-.015e
 .up1{color:var(--red);font-weight:700}.dn1{color:var(--green);font-weight:700}
 </style>
 <main>
-  <div class="hi"><div><h1>Energy Tracking</h1></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
+  <div class="hi"><div><h1>2570 - DPV Health Craigieburn</h1></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
   <section class="hero">
     <div class="card now" id="nowCard">
       <div class="lab"><span>2570 - DPV Health Craigieburn</span><span class="live"><span class="dot" id="dot"></span><span id="ago">waiting</span></span></div>
@@ -101,6 +105,10 @@ h2{font-size:19px;margin:0;font-weight:700}
 .tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
 .tabs button{border:0;background:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:36px;color:var(--muted)}
 .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.range{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;color:var(--muted);font-weight:600;font-size:14px}.range[hidden]{display:none}
+.range label{display:flex;align-items:center;gap:8px}
+.range input{font:inherit;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px}
+@media(max-width:520px){.tabs{display:flex;width:100%}.tabs button{flex:1;padding:6px 4px}}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
 @media(max-width:860px){.split{grid-template-columns:1fr}}
 .bars{display:flex;align-items:flex-end;gap:5px;height:240px}
@@ -119,11 +127,12 @@ h2{font-size:19px;margin:0;font-weight:700}
 .row b{font-variant-numeric:tabular-nums}.row small{color:var(--muted);font-weight:500;margin-left:6px}
 </style>
   <section class="card" id="usage" style="margin-bottom:16px">
-    <div class="ch"><div><h2>Daily use</h2><div class="sub" id="rangeTxt"></div></div>
-      <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button></div></div>
+    <div class="ch"><div><h2>Usage</h2><div class="sub" id="rangeTxt"></div></div>
+      <div class="tabs" id="tabs"><button data-d="7" class="on">7 days</button><button data-d="14">14 days</button><button data-d="30">30 days</button><button data-d="0">All</button><button data-d="c">Custom</button></div></div>
+    <div class="range" id="custom" hidden><label>From <input type="date" id="cFrom"></label><label>To <input type="date" id="cTo"></label></div>
     <div class="split">
       <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div></div>
-      <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
+      <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
     </div>
   </section>
 
@@ -142,8 +151,10 @@ h2{font-size:19px;margin:0;font-weight:700}
   </section>
   <div class="addold">
     <div class="msg" id="uploadMsg" hidden></div>
-    <button class="up" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Add old data</span></button>
+    <button class="up" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Upload Data</span></button>
     <input type="file" id="uploadFile" accept=".csv,text/csv" hidden>
+    <div class="exp"><button class="up ghost" id="expBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Export Report</span></button>
+      <div class="list expl" id="expList" hidden><button id="expPdf"><b>Report (PDF)</b><small>Print or save this page as a PDF</small></button><button id="expCsv"><b>Data (CSV)</b><small>Daily kWh per plug for the range shown</small></button></div></div>
   </div>
   <div class="foot" id="foot"></div>
 </main>
@@ -162,7 +173,7 @@ const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Melbourne'})
 const D = s => new Date(s + 'T00:00:00Z'), iso = d => d.toISOString().slice(0,10);
 const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 const nice = (s, o) => D(s).toLocaleDateString('en-AU', Object.assign({timeZone:'UTC'}, o));
-let byDay = {}, selected = today, span = 7;
+let byDay = {}, selected = null, span = 7, range = [], cFrom = add(today, -13), cTo = today;
 
 const index = () => { byDay = {}; DATA.daily.forEach(r => { (byDay[r.date] ??= {})[r.device] = (byDay[r.date][r.device] || 0) + r.kwh; }); };
 const dayTotal = d => Object.values(byDay[d] || {}).reduce((a,b) => a + b, 0);
@@ -189,25 +200,31 @@ function tiles() {
 
 function chart() {
   const all = Object.keys(byDay).sort();
-  const first = span ? add(today, -(span - 1)) : (all[0] || today);
-  const days = []; for (let d = first; d <= today; d = add(d, 1)) days.push(d);
-  if (!days.includes(selected)) selected = today;
+  const custom = span < 0, last = custom ? cTo : today;
+  const first = custom ? cFrom : span ? add(today, -(span - 1)) : (all[0] || today);
+  $('cFrom').min = $('cTo').min = all[0] || today;
+  const days = []; for (let d = first; d <= last; d = add(d, 1)) days.push(d);
+  if (selected && !days.includes(selected)) selected = null;
+  range = days;
   const max = Math.max(.5, ...days.map(dayTotal)), short = days.length <= 14;
-  $('rangeTxt').textContent = nice(days[0], {day:'numeric', month:'short'}) + ' to ' + nice(today, {day:'numeric', month:'short'}) + ' · ' + f2(days.reduce((s,d) => s + dayTotal(d), 0)) + ' kWh';
+  $('rangeTxt').textContent = nice(days[0], {day:'numeric', month:'short'}) + ' to ' + nice(last, {day:'numeric', month:'short'}) + ' · ' + f2(days.reduce((s,d) => s + dayTotal(d), 0)) + ' kWh';
   $('bars').innerHTML = days.map(d => { const t = dayTotal(d);
     const parts = DATA.devices.map(p => `${esc(p)} ${f2((byDay[d]||{})[p] || 0)}`).join(' · ');
     return `<div class="col${d === selected ? ' sel' : ''}" data-d="${d}"><div class="tip">${nice(d,{weekday:'short',day:'numeric',month:'short'})} · <b>${f2(t)} kWh</b><br>${parts}</div>${short ? `<div class="vl">${t ? t.toFixed(1) : ''}</div>` : ''}<div class="b" style="height:${t / max * 88}%"></div></div>`; }).join('');
   const every = Math.ceil(days.length / 10);
   $('xl').innerHTML = days.map((d,i) => `<span>${i % every ? '' : short ? nice(d,{weekday:'short'}) + '<br>' + nice(d,{day:'numeric'}) : nice(d,{day:'numeric',month:'numeric'})}</span>`).join('');
-  $('bars').querySelectorAll('.col').forEach(c => c.onclick = () => { selected = c.dataset.d; chart(); });
+  $('bars').querySelectorAll('.col').forEach(c => c.onclick = () => { selected = selected === c.dataset.d ? null : c.dataset.d; chart(); });
   dayCard();
 }
 
 function dayCard() {
-  const t = dayTotal(selected);
-  $('dayName').textContent = selected === today ? 'Today so far' : nice(selected, {weekday:'long', day:'numeric', month:'short'});
+  const ds = selected ? [selected] : range;
+  const per = p => ds.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0);
+  const t = DATA.devices.reduce((a,p) => a + per(p), 0);
+  $('dayName').textContent = !selected ? (span < 0 ? 'Selected range' : span ? 'Last ' + span + ' days' : 'All time') : selected === today ? 'Today so far' : nice(selected, {weekday:'long', day:'numeric', month:'short'});
+  $('dayHint').textContent = selected ? 'Tap the bar again to see the whole range.' : 'Tap a bar to see that day.';
   $('dayTot').innerHTML = f2(t) + '<small>kWh</small>';
-  $('dayRows').innerHTML = DATA.devices.map(p => { const k = (byDay[selected] || {})[p] || 0;
+  $('dayRows').innerHTML = DATA.devices.map(p => { const k = per(p);
     return `<div class="row"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><b>${f2(k)}<small>${t ? Math.round(k / t * 100) : 0}%</small></b></div>`; }).join('');
 }
 
@@ -227,46 +244,56 @@ function renderAll() { index(); tiles(); chart(); months(); }
 renderAll();
 
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
-  $('tabs').querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); span = +b.dataset.d; chart(); });
+  $('tabs').querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); span = b.dataset.d === 'c' ? -1 : +b.dataset.d; $('custom').hidden = span >= 0; selected = null; chart(); });
+$('cFrom').value = cFrom; $('cTo').value = cTo; $('cFrom').max = $('cTo').max = today;
+$('cFrom').onchange = $('cTo').onchange = () => { let a = $('cFrom').value || cFrom, b = $('cTo').value || cTo;
+  if (a > b) [a, b] = [b, a]; if (b > today) b = today; if (a > today) a = today;
+  cFrom = a; cTo = b; $('cFrom').value = a; $('cTo').value = b; selected = null; chart(); };
 $('pickBtn').onclick = e => { e.stopPropagation(); const l = $('pickList'); l.hidden = !l.hidden; $('pickBtn').setAttribute('aria-expanded', !l.hidden); };
 document.addEventListener('click', () => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); });
 
-// ---- live: both plugs refresh together every 10 seconds ----
+// ---- live: asks the Cloudflare worker for each plug's reading every 10 seconds ----
 if (LIVE_URL && !LIVE_URL.startsWith('__')) {
-  let last = null, turn = 0;
-  const readings = {};
-  const draw = () => {
-    const names = [...new Set([...DATA.devices, ...Object.keys(readings)])];
-    const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
-    const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
-    $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
-    $('plugs').innerHTML = names.map(n => { const r = readings[n];
-      const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
-      return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
-  };
-  const poll = async (plug) => {
+  let last = null;
+  const poll = async () => {
     if (document.hidden) return;
     try {
-      const res = await fetch(LIVE_URL + (plug ? '?plug=' + encodeURIComponent(plug) : ''), {cache:'no-store'});
+      const res = await fetch(LIVE_URL, {cache:'no-store'});
       const j = await res.json();
       if (!j.ok) throw new Error(j.error);
-      Object.assign(readings, j.plugs || {'Site Office': j});
-      last = Date.now(); draw(); $('ago').textContent = 'live';
-      $('dot').className = 'dot on';
+      const readings = j.plugs || {'Site Office': j};
+      last = Date.now();
+      const names = [...new Set([...DATA.devices, ...Object.keys(readings)])];
+      const val = n => readings[n]?.ok ? readings[n].power_w || 0 : 0;
+      const w = names.reduce((a,n) => a + val(n), 0), top = Math.max(500, ...names.map(val));
+      $('watts').innerHTML = w.toLocaleString('en-AU', {maximumFractionDigits:0}) + '<small>W</small>';
+      $('plugs').innerHTML = names.map(n => { const r = readings[n];
+        const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
+        return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
+      $('dot').className = 'dot on'; $('ago').textContent = 'live';
     } catch (e) { $('dot').className = 'dot err'; $('ago').textContent = 'offline'; }
   };
-  poll();
-  setInterval(() => poll(), 10000);                           // both plugs together, every 10 seconds
+  $('ago').textContent = 'live';
+  poll(); setInterval(poll, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 } else { $('ago').textContent = 'not set up'; }
 
 // ---- weather for 270 Craigieburn Rd, Craigieburn VIC 3064 (Open-Meteo, no key needed) ----
 {
   const WX = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=-37.594&longitude=144.927&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Australia%2FMelbourne&forecast_days=1';
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=-37.594&longitude=144.927&current=temperature_2m,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Australia%2FMelbourne&forecast_days=1';
+  const P = {sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    part:'<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 12.65a4 4 0 0 0-5.93-4.13M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
+    cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    fog:'<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24M16 17H7M17 21H9"/>',
+    rain:'<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24M16 14v6M8 14v6M12 16v6"/>',
+    storm:'<path d="M6 16.33A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.97M13 12l-3 5h4l-3 5"/>'};
+  const icon = (code, day) => { const k = code <= 1 ? (day === 0 ? 'moon' : 'sun') : code === 2 ? (day === 0 ? 'cloud' : 'part') : code === 3 ? 'cloud' : code < 50 ? 'fog' : code >= 95 ? 'storm' : 'rain';
+    return `<svg class="wxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`; };
   const show = j => { const c = j.current, d = j.daily;
-    $('wx').innerHTML = `<b>${Math.round(c.temperature_2m)}°</b><span>${WX[c.weather_code] || 'Mixed'}</span><span class="sub">H ${Math.round(d.temperature_2m_max[0])}° · L ${Math.round(d.temperature_2m_min[0])}° · Rain ${d.precipitation_probability_max[0] ?? 0}% · Wind ${Math.round(c.wind_speed_10m)} km/h</span>`; };
-  const load = () => fetch(url).then(r => r.json()).then(show).catch(() => { $('wx').innerHTML = '<span class="sub">Weather unavailable</span>'; });
+    $('wx').innerHTML = icon(c.weather_code, c.is_day) + `<b>${Math.round(c.temperature_2m)}°</b><span>${WX[c.weather_code] || 'Mixed'}</span><span class="sub">H ${Math.round(d.temperature_2m_max[0])}° · L ${Math.round(d.temperature_2m_min[0])}° · Rain ${d.precipitation_probability_max[0] ?? 0}% · Wind ${Math.round(c.wind_speed_10m)} km/h</span>`; };
+  const load = () => fetch(url).then(r => r.json()).then(show).catch(() => { $('wx').innerHTML = icon(2, 1) + '<span class="sub">Weather unavailable</span>'; });
   load(); setInterval(load, 15 * 60 * 1000);
 }
 
@@ -304,6 +331,28 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {}
     msg.textContent = 'Added ' + added + ' day' + (added === 1 ? '' : 's') + ' from ' + f.name + (kept ? ' (' + kept + ' already logged were kept).' : '.') + ' Saved in this browser only.';
     renderAll(); $('uploadFile').value = '';
+  };
+}
+
+// ---- export: PDF report (browser print) or the daily data as a CSV ----
+{
+  const live = /github\.io$/.test(location.hostname);
+  const note = t => { const m = $('uploadMsg'); m.hidden = false; m.textContent = t; };
+  const close = () => { $('expList').hidden = true; $('expBtn').setAttribute('aria-expanded', 'false'); };
+  $('expBtn').onclick = e => { e.stopPropagation(); const l = $('expList'); l.hidden = !l.hidden; $('expBtn').setAttribute('aria-expanded', !l.hidden); };
+  document.addEventListener('click', close);
+  $('expPdf').onclick = () => { close(); try { window.print(); } catch (e) {} if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.'); };
+  $('expCsv').onclick = () => { close();
+    const rows = [['Date', ...DATA.devices, 'Total (kWh)']];
+    range.forEach(d => { const v = DATA.devices.map(p => ((byDay[d] || {})[p] || 0)); rows.push([d, ...v.map(x => x.toFixed(3)), v.reduce((a,b) => a + b, 0).toFixed(3)]); });
+    const tot = DATA.devices.map(p => range.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0));
+    rows.push(['Total', ...tot.map(x => x.toFixed(3)), tot.reduce((a,b) => a + b, 0).toFixed(3)]);
+    const csv = rows.map(r => r.map(c => /[",]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+    a.download = `2570-energy-${range[0]}-to-${range[range.length - 1]}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.');
   };
 }
 }
