@@ -105,6 +105,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .opts{display:grid;gap:8px;margin-top:8px}.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer}.opts label:has(input:checked){border-color:var(--blue);background:var(--blue2)}
 .opts small{display:block;color:var(--muted);font-weight:500}.opts input{margin-top:4px;accent-color:var(--blue)}
 .sumx{background:var(--soft);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:14px;margin-bottom:16px}.sumx b{color:var(--ink)}
+#eData{grid-template-columns:1fr 1fr}@media(max-width:520px){#eData{grid-template-columns:1fr}}
+.up:disabled{opacity:.4;cursor:default}
 .mf{display:flex;justify-content:flex-end;gap:10px}.mf .up{margin:0}
 #report{display:none}
 @media print{
@@ -261,7 +263,7 @@ h2{font-size:19px;margin:0;font-weight:700}
     <div class="range" id="custom" hidden><div class="dl">From <input type="date" id="cFrom"></div><div class="dl">To <input type="date" id="cTo"></div></div>
     <div class="split">
       <div><div class="bars" id="bars"></div><div class="xl" id="xl"></div><div class="legend2" id="legend2" hidden><span><i style="background:var(--blue2)"></i>People on site</span><span><i style="background:repeating-linear-gradient(135deg,#c9d2e0 0 3px,#f2f5fa 3px 6px)"></i>Nobody on site</span></div></div>
-      <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
+      <div class="day"><div class="d" id="dayName"></div><div class="t" id="dayTot"></div><div class="sub" id="dayPpl" style="font-size:13px;margin:2px 0 6px"></div><div id="dayRows"></div><div class="sub" id="dayHint" style="font-size:13px;margin-top:8px">Tap a bar to see that day.</div></div>
     </div>
   </section>
 
@@ -322,6 +324,10 @@ h2{font-size:19px;margin:0;font-weight:700}
     <div class="fld">Date range
       <div class="chips2" id="ePre"><button type="button" data-p="7">Last 7 days</button><button type="button" data-p="30">Last 30 days</button><button type="button" data-p="m">This month</button><button type="button" data-p="lm">Last month</button><button type="button" data-p="all">All time</button></div>
       <div class="two"><div class="dl">From<input type="date" id="eFrom"></div><div class="dl">To<input type="date" id="eTo"></div></div>
+    </div>
+    <div class="fld">Data to include
+      <div class="opts" id="eData"><label><input type="checkbox" id="eKwh" checked><span>Energy use<small>kWh per plug and per day</small></span></label>
+      <label><input type="checkbox" id="eCo2" checked><span>Carbon emissions<small>kg CO₂-e at 0.74 per kWh</small></span></label></div>
     </div>
     <div class="fld">Format
       <div class="opts"><label><input type="radio" name="efmt" value="pdf" checked><span>PDF report<small>A4 portrait: totals, each plug, daily chart and table</small></span></label>
@@ -398,6 +404,13 @@ function dayCard() {
   $('dayName').textContent = !selected ? (span < 0 ? 'Selected range' : span ? 'Last ' + span + ' days' : 'All time') : selected === today ? 'Today so far' : nice(selected, {weekday:'long', day:'numeric', month:'short'});
   $('dayHint').textContent = selected ? 'Tap the bar again to see the whole range.' : 'Tap a bar to see that day.';
   $('dayTot').innerHTML = f2(t) + '<small>kWh</small>';
+  { const sp = pSpan(); let pt;
+    if (!sp) pt = 'People on site: no BuildPass sign-ons loaded yet.';
+    else { const inn = ds.filter(d => d >= sp[0] && d <= sp[1]);
+      if (!inn.length) pt = 'No BuildPass sign-ons for these dates.';
+      else if (selected) pt = WORK.has(selected) ? 'People were working on site.' : 'Nobody was on site.';
+      else { const w = inn.filter(d => WORK.has(d)).length; pt = `People on site ${w} of ${inn.length} day${inn.length === 1 ? '' : 's'}.`; } }
+    $('dayPpl').textContent = pt; }
   $('dayRows').innerHTML = DATA.devices.map(p => { const k = per(p);
     return `<div class="row"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><b>${f2(k)}<small>${t ? Math.round(k / t * 100) : 0}%</small></b></div>`; }).join('');
 }
@@ -442,7 +455,11 @@ DATA.workedDays = DATA.workedDays || [];
 const WORK = new Set(DATA.workedDays);
 const pSpan = () => { const a = [...WORK].sort(); return a.length ? [a[0], a[a.length - 1] > today ? a[a.length - 1] : today] : null; };
 const inSpan = d => { const sp = pSpan(); return !!sp && d >= sp[0] && d <= sp[1]; };
-const isOff = d => inSpan(d) && !WORK.has(d);
+const ppl = d => ({all: WORK.has(d) ? 1 : 0, peach: 0});
+// Victorian public holidays; outside sign-on data, weekends and these count as no one working
+const HOL = {'2026-11-03':'Melbourne Cup Day','2026-12-25':'Christmas Day','2026-12-26':'Boxing Day','2026-12-28':'Boxing Day (observed)','2027-01-01':"New Year's Day",'2027-01-26':'Australia Day'};
+const offWhy = d => inSpan(d) && !WORK.has(d) ? 'Nobody on site' : '';
+const isOff = d => !!offWhy(d);
 const onSite = d => inSpan(d) ? (WORK.has(d) ? '<br>People on site' : '<br>Nobody on site') : '';
 function activity() {
   const sp = pSpan(), el = $('actBody'), SO = DATA.devices.find(p => /office/i.test(p)) || DATA.devices[0];
@@ -599,18 +616,20 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   $('ePre').querySelectorAll('button').forEach(b => b.onclick = () => preset(b.dataset.p));
   $('eFrom').onchange = $('eTo').onchange = () => { $('ePre').querySelectorAll('button').forEach(x => x.classList.remove('on')); sum(); };
 
-  const csv = (ds, proj) => {
-    const rows = [['Project', proj], [], ['Date', ...DATA.devices, 'Total (kWh)']];
-    ds.forEach(d => { const v = DATA.devices.map(p => (byDay[d] || {})[p] || 0); rows.push([d, ...v.map(x => x.toFixed(3)), v.reduce((a,b) => a + b, 0).toFixed(3)]); });
-    const tot = DATA.devices.map(p => ds.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0));
-    rows.push(['Total', ...tot.map(x => x.toFixed(3)), tot.reduce((a,b) => a + b, 0).toFixed(3)]);
+  $('eKwh').onchange = $('eCo2').onchange = () => { $('expGo').disabled = !$('eKwh').checked && !$('eCo2').checked; };
+  const csv = (ds, proj, o) => {
+    const cols = [...(o.kwh ? [...DATA.devices.map(p => [p + ' (kWh)', p, 1]), ['Total (kWh)', null, 1]] : []), ...(o.co2 ? [...DATA.devices.map(p => [p + ' (kg CO2-e)', p, EF]), ['Total (kg CO2-e)', null, EF]] : [])];
+    const val = (d, p) => p ? ((byDay[d] || {})[p] || 0) : dayTotal(d);
+    const rows = [['Project', proj], [], ['Date', ...cols.map(c => c[0])]];
+    ds.forEach(d => rows.push([d, ...cols.map(([, p, m]) => (val(d, p) * m).toFixed(3))]));
+    rows.push(['Total', ...cols.map(([, p, m]) => (ds.reduce((a, d) => a + val(d, p), 0) * m).toFixed(3))]);
     const text = rows.map(r => r.map(c => /[",]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'}));
     a.download = `2570-energy-${ds[0]}-to-${ds[ds.length - 1]}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
   };
-  const pdf = (ds, proj) => {
+  const pdf = (ds, proj, o) => { const m = o.kwh ? 1 : EF, U = o.kwh ? 'kWh' : 'kg CO₂-e', u = o.kwh ? 'kWh' : 'kg';
     const per = p => ds.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0);
     const tot = DATA.devices.reduce((a,p) => a + per(p), 0);
     const peak = ds.reduce((m,d) => dayTotal(d) > dayTotal(m) ? d : m, ds[0]);
@@ -630,39 +649,40 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
         ${offD.length ? `<div class="flag">On the ${offD.length} day${offD.length === 1 ? '' : 's'} nobody was on site, the ${esc(SO)} used <b>${f2(sSum(offD))} kWh (${kgs(sSum(offD))} kg CO₂-e)</b>, ${soTot ? Math.round(sSum(offD) / soTot * 100) : 0}% of its use.</div>` : ''}
         <div class="fac">Working days from BuildPass sign-ons. Hatched bars and greyed rows are days nobody was on site.</div></div>` : '';
     // day-by-day rows grouped into Sunday-to-Saturday weeks
-    const cell = (a, p) => f2(a.reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0));
+    const cell = (a, p) => f2(a.reduce((x, d) => x + ((byDay[d] || {})[p] || 0), 0) * m);
     const wkLabel = w => { const x = fmt(w[0]), y = fmt(w[w.length - 1]); return w.length === 1 ? x : x.split(' ')[1] === y.split(' ')[1] ? x.split(' ')[0] + '–' + y : x + '–' + y; };
     const weeks = []; ds.forEach(d => { if (!weeks.length || D(d).getUTCDay() === 0) weeks.push([]); weeks[weeks.length - 1].push(d); });
-    const body = weeks.map((w, n) => `<tr class="wk"><td>Week ${n + 1}<span>${wkLabel(w)}</span></td>${DATA.devices.map(p => `<td>${cell(w, p)}</td>`).join('')}<td>${f2(w.reduce((x, d) => x + dayTotal(d), 0))}</td></tr>` +
-      w.map(d => `<tr${isOff(d) ? ' class="off"' : ''}><td>${nice(d,{weekday:'short',day:'numeric',month:'short'})}${isOff(d) ? '<em>Nobody on site</em>' : ''}</td>${DATA.devices.map(p => `<td>${f2((byDay[d] || {})[p] || 0)}</td>`).join('')}<td><b>${f2(dayTotal(d))}</b></td></tr>`).join('')).join('');
+    const body = weeks.map((w, n) => `<tr class="wk"><td>Week ${n + 1}<span>${wkLabel(w)}</span></td>${DATA.devices.map(p => `<td>${cell(w, p)}</td>`).join('')}<td>${f2(w.reduce((x, d) => x + dayTotal(d), 0) * m)}</td></tr>` +
+      w.map(d => `<tr${isOff(d) ? ' class="off"' : ''}><td>${nice(d,{weekday:'short',day:'numeric',month:'short'})}${isOff(d) ? '<em>Nobody on site</em>' : ''}</td>${DATA.devices.map(p => `<td>${f2(((byDay[d] || {})[p] || 0) * m)}</td>`).join('')}<td><b>${f2(dayTotal(d) * m)}</b></td></tr>`).join('')).join('');
     $('report').innerHTML = `
       <div class="rband"><div><div class="rl">Energy report</div><h1>${esc(proj)}</h1>
         <div class="rd">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[days-1],{year:'numeric'})} · ${days} day${days === 1 ? '' : 's'} · Generated ${fmt(today,{year:'numeric'})}</div></div>${logoImg}</div>
-      <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / days)}</b><span>kWh per day (avg)</span></div>
-        <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div class="g"><b>${kgs(tot)}</b><span>kg CO₂-e emitted</span></div></div>
+      <div class="rk"><div><b>${f2(tot * m)}</b><span>${U} total</span></div><div><b>${f2(tot / days * m)}</b><span>${U} per day (avg)</span></div>
+        <div><b>${f2(dayTotal(peak) * m)}</b><span>Highest day, ${fmt(peak)}</span></div>${o.co2 ? `<div class="g"><b>${kgs(tot)}</b><span>kg CO₂-e emitted</span></div>` : `<div><b>${DATA.devices.length}</b><span>Plugs tracked</span></div>`}</div>
       <div class="two"><div class="rc"><h3>By plug</h3>
-        ${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${col(p)}"></i></span><b>${f2(per(p))} kWh</b><span>${Math.round(pct(p))}%</span></div>`).join('')}</div>
-      <div class="rc green"><h3>Carbon emissions</h3>
+        ${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${col(p)}"></i></span><b>${f2(per(p) * m)} ${u}</b><span>${Math.round(pct(p))}%</span></div>`).join('')}</div>
+      ${o.co2 ? `<div class="rc green"><h3>Carbon emissions</h3>
         <div class="co2"><div class="donut" style="background:conic-gradient(${cone || '#e0f3e9 0 100%'})"><div><b>${kgs(tot)}</b><span>kg CO₂-e</span></div></div>
         <div>${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${gcol(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${gcol(p)}"></i></span><b>${kgs(per(p))} kg</b><span>${Math.round(pct(p))}%</span></div>`).join('')}<div class="avg">${(tot * EF / days).toFixed(2)} kg CO₂-e per day on average</div></div></div>
-        <div class="fac">0.74 kg CO₂-e/kWh, Victoria Scope 2 (NGA Factors 2026)</div></div></div>
-      <div class="rc"><h3>Daily use (kWh)</h3>
-        <div class="rb">${ds.map(d => `<i${isOff(d) ? ' class="off"' : ''} style="height:${dayTotal(d) / max * 100}%"></i>`).join('')}</div>
+        <div class="fac">0.74 kg CO₂-e/kWh, Victoria Scope 2 (NGA Factors 2026)</div></div>` : ''}</div>
+      <div class="rc"><h3>Daily use (${U})</h3>
+        <div class="rb">${ds.map(d => `<i${isOff(d) ? ' class="off"' : ''} style="height:${dayTotal(d) / max * 100}%${!o.kwh && !isOff(d) ? ';background:#1f9d63' : ''}"></i>`).join('')}</div>
         <div class="rx"><span>${fmt(ds[0])}</span><span>${fmt(ds[days-1])}</span></div>
         ${ds.some(isOff) ? '<div class="lg" style="margin-top:4px"><span><i></i>People on site</span><span><i class="off"></i>Nobody on site</span></div>' : ''}</div>
       ${activity}
       <div class="rc"><h3>Energy saving strategies</h3><div class="none">No energy saving strategies were in place this period.</div></div>
-      <div class="dbd"><h3>Day by day</h3>
+      <div class="dbd"><h3>Day by day (${U})</h3>
         <table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${body}
-        <tr class="tot"><td>Total</td>${DATA.devices.map(p => `<td>${f2(per(p))}</td>`).join('')}<td>${f2(tot)}</td></tr></tbody></table></div>
-      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate. Carbon uses the Victorian Scope 2 factor of 0.74 kg CO₂-e/kWh.</div>`;
+        <tr class="tot"><td>Total</td>${DATA.devices.map(p => `<td>${f2(per(p) * m)}</td>`).join('')}<td>${f2(tot * m)}</td></tr></tbody></table></div>
+      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate.${o.co2 ? ' Carbon uses the Victorian Scope 2 factor of 0.74 kg CO₂-e/kWh.' : ''}</div>`;
     try { window.print(); } catch (e) {}
   };
   $('expGo').onclick = () => {
     let a = $('eFrom').value, b = $('eTo').value; if (!a || !b) return; if (a > b) [a, b] = [b, a];
-    const ds = span2(a, b), proj = $('eProj').selectedOptions[0].text, f = document.querySelector('input[name=efmt]:checked').value;
+    const ds = span2(a, b), proj = $('eProj').selectedOptions[0].text, f = document.querySelector('input[name=efmt]:checked').value, o = {kwh: $('eKwh').checked, co2: $('eCo2').checked};
+    if (!o.kwh && !o.co2) return;
     close();
-    f === 'csv' ? csv(ds, proj) : pdf(ds, proj);
+    f === 'csv' ? csv(ds, proj, o) : pdf(ds, proj, o);
     if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.');
   };
 }
