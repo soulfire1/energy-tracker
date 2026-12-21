@@ -40,9 +40,35 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .peach{margin-left:auto;height:18px;width:auto;flex:none}
 @media(max-width:640px){.peach{height:13px}}
 .addold{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:20px}.addold .msg{flex-basis:100%}
-.exp{position:relative}.up.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.up.ghost:hover{background:var(--soft);opacity:1}
-.expl{top:auto;bottom:calc(100% + 6px);left:auto;right:0}
-@media print{.top,.addold,.tabs,#dayHint,.range{display:none!important}body{background:#fff}.now{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-inline:0!important}.card,.tile{break-inside:avoid}}
+.up.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.up.ghost:hover{background:var(--soft);opacity:1}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:20px;width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.mh h2{font-size:20px}
+.x{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;line-height:1}
+.fld{display:block;font-weight:600;font-size:14px;margin-bottom:16px}
+.fld select,.fld input[type=date]{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.chips2 button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}.chips2 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{font-weight:500;color:var(--muted);font-size:13px}
+.opts{display:grid;gap:8px;margin-top:8px}.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;cursor:pointer}.opts label:has(input:checked){border-color:var(--blue);background:var(--blue2)}
+.opts small{display:block;color:var(--muted);font-weight:500}.opts input{margin-top:4px;accent-color:var(--blue)}
+.sumx{background:var(--soft);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:14px;margin-bottom:16px}.sumx b{color:var(--ink)}
+.mf{display:flex;justify-content:flex-end;gap:10px}.mf .up{margin:0}
+#report{display:none}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  body>*:not(#report){display:none!important}
+  #report{display:block;color:#111;font-size:11pt}
+  #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#report .rh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:14px}
+#report .rh img{height:16px}#report h1{font-size:20pt;margin:6px 0 2px}#report .rm{color:#555;font-size:10pt}
+#report .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}#report .rk div{border:1px solid #ddd;border-radius:8px;padding:8px}#report .rk b{display:block;font-size:15pt}#report .rk span{color:#555;font-size:9pt}
+#report h3{font-size:12pt;margin:16px 0 6px}
+#report table{width:100%;border-collapse:collapse;font-size:9.5pt}#report th,#report td{border-bottom:1px solid #e3e3e3;padding:4px 6px;text-align:right}#report th:first-child,#report td:first-child{text-align:left}#report th{background:#f1f3f6}
+#report tr{break-inside:avoid}
+#report .rb{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #999}#report .rb i{flex:1;background:#2f6fdf;min-height:1px}
+#report .rx{display:flex;justify-content:space-between;color:#555;font-size:8pt;margin-top:3px}
+#report .rf{margin-top:16px;color:#777;font-size:8pt}
 .addold .up{margin-left:0}.addold .msg{margin-bottom:12px;text-align:center}
 </style>
 <div class="top"><div class="in">
@@ -153,12 +179,28 @@ h2{font-size:19px;margin:0;font-weight:700}
     <div class="msg" id="uploadMsg" hidden></div>
     <button class="up" id="uploadBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Upload Data</span></button>
     <input type="file" id="uploadFile" accept=".csv,text/csv" hidden>
-    <div class="exp"><button class="up ghost" id="expBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Export Report</span></button>
-      <div class="list expl" id="expList" hidden><button id="expPdf"><b>Report (PDF)</b><small>Print or save this page as a PDF</small></button><button id="expCsv"><b>Data (CSV)</b><small>Daily kWh per plug for the range shown</small></button></div></div>
+    <button class="up ghost" id="expBtn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Export Report</span></button>
   </div>
   <div class="foot" id="foot"></div>
 </main>
 
+<div class="modal" id="expModal" hidden role="dialog" aria-modal="true" aria-labelledby="expTitle">
+  <div class="mbox">
+    <div class="mh"><h2 id="expTitle">Export report</h2><button class="x" id="expX" type="button" aria-label="Close">&times;</button></div>
+    <label class="fld">Project<select id="eProj"><option value="2570">2570 - DPV Health Craigieburn</option></select></label>
+    <div class="fld">Date range
+      <div class="chips2" id="ePre"><button type="button" data-p="7">Last 7 days</button><button type="button" data-p="30">Last 30 days</button><button type="button" data-p="m">This month</button><button type="button" data-p="lm">Last month</button><button type="button" data-p="all">All time</button></div>
+      <div class="two"><label>From<input type="date" id="eFrom"></label><label>To<input type="date" id="eTo"></label></div>
+    </div>
+    <div class="fld">Format
+      <div class="opts"><label><input type="radio" name="efmt" value="pdf" checked><span>PDF report<small>A4 portrait: totals, each plug, daily chart and table</small></span></label>
+      <label><input type="radio" name="efmt" value="csv"><span>CSV data<small>Daily kWh per plug, opens in Excel</small></span></label></div>
+    </div>
+    <div class="sumx" id="eSum"></div>
+    <div class="mf"><button class="up ghost" id="expCancel" type="button">Cancel</button><button class="up" id="expGo" type="button">Export</button></div>
+  </div>
+</div>
+<div id="report"></div>
 <script>
 {
 const DATA = __DATA__;
@@ -293,7 +335,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     return `<svg class="wxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`; };
   const show = j => { const c = j.current, d = j.daily;
     $('wx').innerHTML = icon(c.weather_code, c.is_day) + `<b>${Math.round(c.temperature_2m)}°</b><span>${WX[c.weather_code] || 'Mixed'}</span><span class="sub">H ${Math.round(d.temperature_2m_max[0])}° · L ${Math.round(d.temperature_2m_min[0])}° · Rain ${d.precipitation_probability_max[0] ?? 0}% · Wind ${Math.round(c.wind_speed_10m)} km/h</span>`; };
-  const load = () => fetch(url).then(r => r.json()).then(show).catch(() => { $('wx').innerHTML = icon(2, 1) + '<span class="sub">Weather unavailable</span>'; });
+  const load = () => fetch(url).then(r => r.json()).then(show).catch(() => { $('wx').innerHTML = '<span class="sub">Weather unavailable</span>'; });
   load(); setInterval(load, 15 * 60 * 1000);
 }
 
@@ -334,24 +376,73 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   };
 }
 
-// ---- export: PDF report (browser print) or the daily data as a CSV ----
+// ---- export: a details box (project, date range, format), then a portrait A4 PDF or a CSV ----
 {
   const live = /github\.io$/.test(location.hostname);
   const note = t => { const m = $('uploadMsg'); m.hidden = false; m.textContent = t; };
-  const close = () => { $('expList').hidden = true; $('expBtn').setAttribute('aria-expanded', 'false'); };
-  $('expBtn').onclick = e => { e.stopPropagation(); const l = $('expList'); l.hidden = !l.hidden; $('expBtn').setAttribute('aria-expanded', !l.hidden); };
-  document.addEventListener('click', close);
-  $('expPdf').onclick = () => { close(); try { window.print(); } catch (e) {} if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.'); };
-  $('expCsv').onclick = () => { close();
-    const rows = [['Date', ...DATA.devices, 'Total (kWh)']];
-    range.forEach(d => { const v = DATA.devices.map(p => ((byDay[d] || {})[p] || 0)); rows.push([d, ...v.map(x => x.toFixed(3)), v.reduce((a,b) => a + b, 0).toFixed(3)]); });
-    const tot = DATA.devices.map(p => range.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0));
+  const firstDay = () => Object.keys(byDay).sort()[0] || today;
+  const span2 = (a, b) => { const out = []; for (let d = a; d <= b; d = add(d, 1)) out.push(d); return out; };
+  const sum = () => { let a = $('eFrom').value, b = $('eTo').value; if (!a || !b) return;
+    if (a > b) [a, b] = [b, a]; const ds = span2(a, b), t = ds.reduce((s,d) => s + dayTotal(d), 0);
+    $('eSum').innerHTML = `<b>${ds.length} day${ds.length === 1 ? '' : 's'}</b> · ${nice(a,{day:'numeric',month:'short',year:'numeric'})} to ${nice(b,{day:'numeric',month:'short',year:'numeric'})} · <b>${f2(t)} kWh</b>`; };
+  const preset = p => { const ms = today.slice(0,8) + '01', lmEnd = add(ms, -1);
+    const [a, b] = p === '7' ? [add(today,-6), today] : p === '30' ? [add(today,-29), today] : p === 'm' ? [ms, today] : p === 'lm' ? [lmEnd.slice(0,8) + '01', lmEnd] : [firstDay(), today];
+    $('eFrom').value = a < firstDay() ? firstDay() : a; $('eTo').value = b;
+    $('ePre').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.p === p)); sum(); };
+  const open = () => { $('eFrom').min = $('eTo').min = firstDay(); $('eFrom').max = $('eTo').max = today;
+    $('eFrom').value = range[0] || add(today,-6); $('eTo').value = range[range.length - 1] || today;
+    $('ePre').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    sum(); $('expModal').hidden = false; $('eProj').focus(); };
+  const close = () => { $('expModal').hidden = true; $('expBtn').focus(); };
+  $('expBtn').onclick = open; $('expX').onclick = close; $('expCancel').onclick = close;
+  $('expModal').onclick = e => { if (e.target === $('expModal')) close(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('expModal').hidden) close(); });
+  $('ePre').querySelectorAll('button').forEach(b => b.onclick = () => preset(b.dataset.p));
+  $('eFrom').onchange = $('eTo').onchange = () => { $('ePre').querySelectorAll('button').forEach(x => x.classList.remove('on')); sum(); };
+
+  const csv = (ds, proj) => {
+    const rows = [['Project', proj], [], ['Date', ...DATA.devices, 'Total (kWh)']];
+    ds.forEach(d => { const v = DATA.devices.map(p => (byDay[d] || {})[p] || 0); rows.push([d, ...v.map(x => x.toFixed(3)), v.reduce((a,b) => a + b, 0).toFixed(3)]); });
+    const tot = DATA.devices.map(p => ds.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0));
     rows.push(['Total', ...tot.map(x => x.toFixed(3)), tot.reduce((a,b) => a + b, 0).toFixed(3)]);
-    const csv = rows.map(r => r.map(c => /[",]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+    const text = rows.map(r => r.map(c => /[",]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-    a.download = `2570-energy-${range[0]}-to-${range[range.length - 1]}.csv`;
+    a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'}));
+    a.download = `2570-energy-${ds[0]}-to-${ds[ds.length - 1]}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
+  };
+  const pdf = (ds, proj) => {
+    const per = p => ds.reduce((a,d) => a + ((byDay[d] || {})[p] || 0), 0);
+    const tot = DATA.devices.reduce((a,p) => a + per(p), 0);
+    const peak = ds.reduce((m,d) => dayTotal(d) > dayTotal(m) ? d : m, ds[0]);
+    const max = Math.max(.1, ...ds.map(dayTotal));
+    const logo = document.querySelector('.peach')?.src;
+    const fmt = (d, o) => nice(d, Object.assign({day:'numeric', month:'short'}, o || {}));
+    $('report').innerHTML = `
+      <div class="rh"><div><div class="rm">Energy report</div><h1>${esc(proj)}</h1>
+        <div class="rm">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[ds.length-1],{year:'numeric'})} · ${ds.length} days · Generated ${fmt(today,{year:'numeric'})}</div></div>
+        ${logo ? `<img src="${logo}" alt="Peach">` : ''}</div>
+      <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / ds.length)}</b><span>kWh per day (avg)</span></div>
+        <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div><b>${DATA.devices.length}</b><span>Plugs tracked</span></div></div>
+      <h3>By plug</h3>
+      <table><thead><tr><th>Plug</th><th>kWh</th><th>Share</th><th>Avg per day</th></tr></thead><tbody>
+        ${DATA.devices.map(p => `<tr><td>${esc(p)}</td><td>${f2(per(p))}</td><td>${tot ? Math.round(per(p) / tot * 100) : 0}%</td><td>${f2(per(p) / ds.length)}</td></tr>`).join('')}
+        <tr><td><b>Total</b></td><td><b>${f2(tot)}</b></td><td>100%</td><td>${f2(tot / ds.length)}</td></tr></tbody></table>
+      <h3>Daily use (kWh)</h3>
+      <div class="rb">${ds.map(d => `<i style="height:${dayTotal(d) / max * 100}%"></i>`).join('')}</div>
+      <div class="rx"><span>${fmt(ds[0])}</span><span>${fmt(ds[ds.length-1])}</span></div>
+      <h3>Day by day</h3>
+      <table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+        ${ds.map(d => `<tr><td>${nice(d,{weekday:'short',day:'numeric',month:'short'})}</td>${DATA.devices.map(p => `<td>${f2((byDay[d] || {})[p] || 0)}</td>`).join('')}<td><b>${f2(dayTotal(d))}</b></td></tr>`).join('')}
+      </tbody></table>
+      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate.</div>`;
+    try { window.print(); } catch (e) {}
+  };
+  $('expGo').onclick = () => {
+    let a = $('eFrom').value, b = $('eTo').value; if (!a || !b) return; if (a > b) [a, b] = [b, a];
+    const ds = span2(a, b), proj = $('eProj').selectedOptions[0].text, f = document.querySelector('input[name=efmt]:checked').value;
+    close();
+    f === 'csv' ? csv(ds, proj) : pdf(ds, proj);
     if (!live) note('Export works on the live tracker (soulfire1.github.io/energy-tracker). This Claude copy can\'t print or download.');
   };
 }
