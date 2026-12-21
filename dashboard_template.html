@@ -142,6 +142,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
       <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
       <a href="#months" role="menuitem" data-m>Month by month</a>
+      <a href="#carbon" role="menuitem" data-m>Carbon<span>kg CO₂-e</span></a>
       <hr>
       <button type="button" role="menuitem" data-click="uploadBtn">Upload data<span>CSV</span></button>
       <button type="button" role="menuitem" data-click="expBtn">Export report<span>PDF / CSV</span></button>
@@ -244,10 +245,34 @@ h2{font-size:19px;margin:0;font-weight:700}
 .key{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}.key span{display:flex;align-items:center;gap:6px}
 @media(max-width:520px){.mrow{grid-template-columns:70px minmax(0,1fr) 84px;gap:10px}}
 .foot{color:var(--muted);font-size:13px;margin-top:18px;text-align:center}
+.co2card{margin-top:16px}
+.co2g{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:720px){.co2g{grid-template-columns:1fr;justify-items:center}}
+.donut{position:relative;width:200px;height:200px}.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:22}.donut .seg{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut .mid b{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1}.donut .mid span{color:var(--muted);font-size:13px}
+.co2s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+@media(max-width:720px){.co2s{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.co2s>div{background:#eefaf3;border-radius:14px;padding:12px 14px}.co2s .l{color:#2d6b4c;font-size:13px;font-weight:500}
+.co2s .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.co2s .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.co2p{margin-top:14px;width:100%}.co2p .row{display:grid;grid-template-columns:120px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.co2p .row:first-child{border-top:0}
+.co2p .tr{height:10px;border-radius:6px;background:#eefaf3;overflow:hidden}.co2p .tr i{display:block;height:100%;border-radius:6px;animation:fill .9s cubic-bezier(.2,.7,.2,1) both}
+.co2p b{text-align:right;font-variant-numeric:tabular-nums}
+.co2m{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.co2m h3{font-size:15px;font-weight:600;margin:0 0 6px}
+.co2m .mrow .stack{background:#eefaf3}.co2m .stack i{background:var(--green)}
+.co2f{margin-top:12px;color:var(--muted);font-size:12.5px}
+
 </style>
   <section class="card" id="months">
     <div class="ch"><h2>Month by month</h2><div class="key" id="key"></div></div>
     <div id="monthRows"></div>
+  </section>
+  <section class="card co2card" id="carbon">
+    <div class="ch"><h2>Carbon emissions</h2><div class="key">kg CO₂-e</div></div>
+    <div class="co2g"><div class="donut" id="donut"></div><div style="width:100%"><div class="co2s" id="co2s"></div><div class="co2p" id="co2p"></div></div></div>
+    <div class="co2m"><h3>By month</h3><div id="co2m"></div></div>
+    <div class="co2f">kWh × 0.74 kg CO₂-e/kWh, the Victorian Scope 2 grid factor in the National Greenhouse Accounts Factors 2026.</div>
   </section>
   <div class="addold">
     <div class="msg" id="uploadMsg" hidden></div>
@@ -356,7 +381,29 @@ function months() {
       <div class="n"><b>${f2(t)} kWh</b></div></div>`; }).join('') : '<div class="sub">No data yet.</div>';
 }
 
-function renderAll() { index(); tiles(); chart(); months(); }
+
+// ---- carbon ----
+const EF = 0.74;                                                         // kg CO2-e per kWh, Victoria Scope 2, NGA Factors 2026
+const GREENS = ['#7fd8a8', '#1f9d63', '#0f6b43', '#b5ecd0'];
+const gcol = p => GREENS[[...DATA.devices].sort().indexOf(p) % GREENS.length];
+const kg = k => (k * EF).toLocaleString('en-AU', {minimumFractionDigits:1, maximumFractionDigits:1});
+function carbon() {
+  const dow = D(today).getUTCDay(), ws = add(today, -dow), ms = today.slice(0,8) + '01';
+  const all = Object.keys(byDay).sort(), first = all[0] || today, tot = sumRange(first, today);
+  $('co2s').innerHTML = [['Today', sumRange(today, today)], ['This week', sumRange(ws, today)], ['This month', sumRange(ms, today)], ['To date', tot]]
+    .map(([l, k]) => `<div><div class="l">${l}</div><div class="v">${kg(k)}<small>kg</small></div></div>`).join('');
+  const per = p => all.reduce((a, d) => a + ((byDay[d] || {})[p] || 0), 0);
+  const C = 2 * Math.PI * 78; let off = 0;
+  const segs = DATA.devices.map(p => { const f = tot ? per(p) / tot : 0, seg = `<circle class="seg" r="78" cx="100" cy="100" stroke="${gcol(p)}" stroke-dasharray="0 ${C}" data-len="${Math.max(0, f * C - 2)}" stroke-dashoffset="${-off}"></circle>`; off += f * C; return seg; }).join('');
+  $('donut').innerHTML = `<svg viewBox="0 0 200 200"><circle r="78" cx="100" cy="100" stroke="#eefaf3"></circle>${segs}</svg><div class="mid"><b>${kg(tot)}</b><span>kg to date</span></div>`;
+  requestAnimationFrame(() => setTimeout(() => $('donut').querySelectorAll('.seg').forEach(c => c.setAttribute('stroke-dasharray', `${c.dataset.len} ${C}`)), 60));
+  $('co2p').innerHTML = DATA.devices.map(p => `<div class="row"><span><i class="sw" style="background:${gcol(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${tot ? per(p) / tot * 100 : 0}%;background:${gcol(p)}"></i></span><b>${kg(per(p))} kg</b></div>`).join('');
+  const mths = [...new Set(all.map(d => d.slice(0,7)))].sort().reverse();
+  const mt = m => all.filter(d => d.startsWith(m)).reduce((a, d) => a + dayTotal(d), 0), mx = Math.max(1, ...mths.map(mt));
+  $('co2m').innerHTML = mths.map(m => `<div class="mrow"><div><b>${nice(m + '-01', {month:'short'})}</b><div class="sub" style="font-size:13px">${m.slice(0,4)}</div></div>
+    <div class="stack" style="width:${mt(m) / mx * 100}%"><i style="width:100%"></i></div><div class="n"><b>${kg(mt(m))} kg</b></div></div>`).join('');
+}
+function renderAll() { index(); tiles(); chart(); months(); carbon(); }
 renderAll();
 
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -497,7 +544,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
       <div class="rband"><div><div class="rl">Energy report</div><h1>${esc(proj)}</h1>
         <div class="rd">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[days-1],{year:'numeric'})} · ${days} day${days === 1 ? '' : 's'} · Generated ${fmt(today,{year:'numeric'})}</div></div>${logoImg}</div>
       <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / days)}</b><span>kWh per day (avg)</span></div>
-        <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div><b>${DATA.devices.length}</b><span>Plugs tracked</span></div></div>
+        <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div><b>${(tot * 0.74).toFixed(1)}</b><span>kg CO₂-e emitted</span></div></div>
       <div class="rc"><h3>By plug</h3>
         ${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${tot ? per(p) / tot * 100 : 0}%;background:${col(p)}"></i></span><b>${f2(per(p))} kWh</b><span>${tot ? Math.round(per(p) / tot * 100) : 0}%</span></div>`).join('')}</div>
       <div class="rc"><h3>Daily use (kWh)</h3>
@@ -507,7 +554,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
         <table><thead><tr><th>Date</th>${DATA.devices.map(p => `<th>${esc(p)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
         ${ds.map(d => `<tr><td>${nice(d,{weekday:'short',day:'numeric',month:'short'})}</td>${DATA.devices.map(p => `<td>${f2((byDay[d] || {})[p] || 0)}</td>`).join('')}<td><b>${f2(dayTotal(d))}</b></td></tr>`).join('')}
         <tr class="tot"><td>Total</td>${DATA.devices.map(p => `<td>${f2(per(p))}</td>`).join('')}<td>${f2(tot)}</td></tr></tbody></table></div>
-      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate.</div>`;
+      <div class="rf">Readings from Arlec Grid Connect smart plugs via Tuya Cloud. Days before the tracker started were entered from the Grid Connect app and are approximate. Carbon uses the Victorian Scope 2 factor of 0.74 kg CO₂-e/kWh.</div>`;
     try { window.print(); } catch (e) {}
   };
   $('expGo').onclick = () => {
@@ -539,7 +586,7 @@ function countUp(root) {
     requestAnimationFrame(step); });
 }
 {
-  const secs = [...document.querySelectorAll('main > section, main > .card, .tiles > .tile, #months, #usage')];
+  const secs = [...document.querySelectorAll('main > section, main > .card, .tiles > .tile, #months, #usage, #carbon')];
   const seen = new Set();
   secs.forEach(el => { if (seen.has(el)) return; seen.add(el); el.classList.add('rv'); });
   let n = 0;
