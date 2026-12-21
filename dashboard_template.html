@@ -87,6 +87,7 @@ html.arrive body{animation:arrive .5s cubic-bezier(.2,.8,.2,1) backwards}
 .drop a span,.drop button span{color:var(--muted)}
 .drop a:hover,.drop button:hover,.drop a:focus-visible,.drop button:focus-visible{background:var(--soft);outline:none}
 .drop hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.drop [aria-current]{background:var(--soft);font-weight:600}
 .top{position:sticky;top:0;z-index:4;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
@@ -179,15 +180,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
     <div class="drop" id="drop" role="menu">
       <div class="dtop"><span>Energy Tracking</span><button class="x" id="dropX" type="button" aria-label="Close menu">&times;</button></div>
       <a href="#home" role="menuitem" data-home><span class="hl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Home</span><span>All projects</span></a>
-      <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
-      <a href="#devices" role="menuitem" data-m>Devices<span>Per plug</span></a>
-      <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
-      <a href="#activity" role="menuitem" data-m>Site activity<span>People</span></a>
-      <a href="#months" role="menuitem" data-m>Month by month</a>
-      <a href="#carbon" role="menuitem" data-m>Carbon<span>kg CO₂-e</span></a>
       <hr>
-      <button type="button" role="menuitem" data-click="uploadBtn">Upload data<span>CSV</span></button>
-      <button type="button" role="menuitem" data-click="expBtn">Export report<span>PDF / CSV</span></button>
+      <div id="dProj" style="display:flex;flex-direction:column"></div>
       <a class="dfoot" href="../" target="_top" role="menuitem">PEACH Innovator<span>Home</span></a>
     </div></div>
   <a class="brand" id="brand" href="#home"><span>Energy Tracking</span></a>
@@ -256,7 +250,7 @@ main.dv>.hero,main.dv>#usage,main.dv>#activity,main.dv>#months,main.dv>#carbon,m
 a.brand{color:inherit;text-decoration:none;border-radius:10px}
 a.brand:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 body.at-home #dash,body:not(.at-home) #home{display:none}
-#home .hi{margin-bottom:22px}
+#home .hi{margin-bottom:18px}
 #home .hsub{color:var(--muted);margin-top:6px}
 .hnow{background:linear-gradient(160deg,var(--blue),#1d4fb0);color:#fff;border-radius:0;margin:0 calc(50% - 50vw + 8px) 18px;padding:24px max(20px,calc(50vw - 578px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 @media(max-width:860px){.hnow{margin-inline:-20px;padding-inline:20px;grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -264,6 +258,7 @@ body.at-home #dash,body:not(.at-home) #home{display:none}
 .hnow .v{font-size:38px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
 .hnow .v small{font-size:15px;font-weight:600;opacity:.8;margin-left:4px}
 .hnow .s{font-size:13px;opacity:.8;margin-top:2px}
+.hnow .hno{display:inline-block;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;margin-top:2px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .pcard{display:flex;flex-direction:column;text-align:left;width:100%;cursor:pointer;transition:box-shadow .2s,border-color .2s;font:inherit;color:inherit}
 .pcard:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:0 12px 30px rgba(15,23,42,.08)}
@@ -274,7 +269,7 @@ body.at-home #dash,body:not(.at-home) #home{display:none}
 .pa{color:var(--muted);font-size:14px;margin-top:2px}
 .pst{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .pst.on{background:#eefaf3;color:var(--green)}.pst.on i{width:7px;height:7px;border-radius:50%;background:var(--green)}
-.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.pstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .pstats>div{background:var(--soft);border-radius:14px;padding:10px 12px}
 .pstats .l{color:var(--muted);font-size:13px;font-weight:500}
 .pstats .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.pstats .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
@@ -1197,18 +1192,18 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
     const ps = all(), s = stats(), w = liveW();
     $('hWhen').textContent = nice(today, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
     $('hNow').innerHTML = [
-      ['Live now', w == null ? '--' : Math.round(w).toLocaleString('en-AU'), 'W', 'Across all linked plugs'],
-      ['This month', f1(s.month), 'kWh', cost(s.month) + ' at ' + DATA.rate + 'c/kWh'],
+      ['Current usage', w == null ? '--' : Math.round(w).toLocaleString('en-AU'), 'W', ps.filter(p => p.live).map(p => `<span class="hno">${esc(p.no)}</span>`).join(' ')],
+      ['This month', f1(s.month), 'kWh', 'Since ' + nice(today.slice(0,8) + '01', {day:'numeric', month:'short'})],
       ['Carbon this month', f1(s.month * EF), 'kg', 'CO₂-e, Scope 2'],
-      ['Projects', ps.length, '', ps.filter(p => p.live).length + ' with plugs linked']
-    ].map(([l, v, u, t]) => `<div><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${esc(t)}</div></div>`).join('');
+      ['Projects tracked', ps.length, '', ps.map(p => `<span class="hno">${esc(p.no)}</span>`).join(' ')]
+    ].map(([l, v, u, t]) => `<div><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${t}</div></div>`).join('');
     $('hCount').textContent = ps.length + (ps.length === 1 ? ' project' : ' projects');
     const mx = Math.max(.5, ...s.last);
     $('pGrid').innerHTML = ps.map(p => {
       const head = `<div class="ph"><span class="no">${esc(p.no)}</span>${p.live ? `<span class="pst on"><i></i>${w == null ? 'Live' : Math.round(w).toLocaleString('en-AU') + ' W now'}</span>` : '<span class="pst">No plugs yet</span>'}</div>
         <div class="pn">${esc(p.name)}</div>${p.addr ? `<div class="pa">${esc(p.addr)}</div>` : ''}`;
       const body = p.live
-        ? `<div class="pstats"><div><div class="l">This month</div><div class="v">${f1(s.month)}<small>kWh</small></div></div><div><div class="l">Carbon</div><div class="v">${f1(s.month * EF)}<small>kg</small></div></div><div><div class="l">Cost</div><div class="v">${cost(s.month)}</div></div></div>
+        ? `<div class="pstats"><div><div class="l">This month</div><div class="v">${f1(s.month)}<small>kWh</small></div></div><div><div class="l">Carbon</div><div class="v">${f1(s.month * EF)}<small>kg</small></div></div></div>
            <div class="pspark" aria-label="Daily kWh, last 14 days">${s.last.map(k => `<i style="height:${Math.max(4, k / mx * 100)}%"></i>`).join('')}</div>
            <div class="pfoot"><span>${s.plugs} plugs · last 14 days</span><span>${f1(s.total)} kWh all time</span></div>`
         : `<div class="pempty">Link smart plugs to this project to start tracking its energy use.</div>`;
@@ -1224,6 +1219,7 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
     $('pickList').innerHTML = `<button type="button" class="lall" data-go=""${p ? '' : ' aria-current="true"'}>All projects<small>Overview of every site</small></button><div class="lsep"></div>`
       + all().map(x => `<button type="button" data-go="${esc(x.no)}"${p && p.no === x.no ? ' aria-current="true"' : ''}><b>${esc(x.no)} · ${esc(x.name)}</b><small>${x.live ? esc(DATA.devices.join(' · ')) : 'No plugs yet'}</small></button>`).join('')
       + `<div class="lsep"></div><button type="button" class="ladd" data-add><span class="pl1">${plus}</span>Add new project</button>`;
+    $('dProj').innerHTML = all().map(x => `<button type="button" role="menuitem" data-go="${esc(x.no)}"${p && p.no === x.no ? ' aria-current="true"' : ''}>${esc(x.name)}<span>${esc(x.no)}</span></button>`).join('');
   }
 
   function route() {
@@ -1240,7 +1236,7 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
   const go = no => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); location.hash = no ? 'p' + no : 'home'; scrollTo({top:0}); };
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); $('pickList').hidden = true; openAdd(); return; }
-    const g = e.target.closest('[data-go]'); if (g && (g.closest('#pGrid') || g.closest('#pickList'))) { e.stopPropagation(); go(g.dataset.go); }
+    const g = e.target.closest('[data-go]'); if (g && (g.closest('#pGrid') || g.closest('#pickList') || g.closest('#dProj'))) { e.stopPropagation(); go(g.dataset.go); }
   });
   addEventListener('hashchange', route); window.__route = route;
 
@@ -1286,6 +1282,7 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
   const menu = $('menu'), b = $('burger'), drop = $('drop'), scrim = document.createElement('div'); scrim.className = 'scrim'; document.body.append(scrim, drop);
   const set = o => { menu.classList.toggle('open', o); drop.classList.toggle('open', o); scrim.classList.toggle('open', o); b.setAttribute('aria-expanded', o); if (o) setTimeout(() => $('dropX').focus(), 60); };
   $('dropX').onclick = () => { set(false); b.focus(); };
+  drop.addEventListener('click', e => { if (e.target.closest('[data-go]')) set(false); });
   b.addEventListener('click', e => { e.stopPropagation(); set(!menu.classList.contains('open')); });
   document.addEventListener('click', e => { if (!menu.contains(e.target) && !drop.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); b.focus(); } });
