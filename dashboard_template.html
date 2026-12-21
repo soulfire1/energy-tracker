@@ -130,6 +130,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #report .rb i.off{background:repeating-linear-gradient(135deg,#c9d2e0 0 3px,#f2f5fa 3px 6px)}
 #report .rx{display:flex;justify-content:space-between;color:var(--muted);font-size:8pt;margin-top:4px}
 #report .lg{display:flex;gap:14px;margin-top:6px;color:var(--muted);font-size:8pt}#report .lg span{display:flex;align-items:center;gap:5px}#report .lg i{width:9px;height:9px;border-radius:2px;background:#2f6fdf;display:inline-block}#report .lg i.off{background:repeating-linear-gradient(135deg,#c9d2e0 0 2px,#f2f5fa 2px 4px)}
+#report .rk div.g{background:#e6f6ed}#report .rk div.g b{color:#16794b}#report .rk div.g span{color:#2d6b4c}
 #report .rc.green{background:#f3fbf6;border-color:#cfeedd}
 #report .co2{display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center}
 #report .donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center}
@@ -634,7 +635,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
       <div class="rband"><div><div class="rl">Energy report</div><h1>${esc(proj)}</h1>
         <div class="rd">${fmt(ds[0],{year:'numeric'})} to ${fmt(ds[days-1],{year:'numeric'})} · ${days} day${days === 1 ? '' : 's'} · Generated ${fmt(today,{year:'numeric'})}</div></div>${logoImg}</div>
       <div class="rk"><div><b>${f2(tot)}</b><span>kWh total</span></div><div><b>${f2(tot / days)}</b><span>kWh per day (avg)</span></div>
-        <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div><b>${kgs(tot)}</b><span>kg CO₂-e emitted</span></div></div>
+        <div><b>${f2(dayTotal(peak))}</b><span>Highest day, ${fmt(peak)}</span></div><div class="g"><b>${kgs(tot)}</b><span>kg CO₂-e emitted</span></div></div>
       <div class="rc"><h3>By plug</h3>
         ${DATA.devices.map(p => `<div class="pr"><span><i class="sw" style="background:${col(p)}"></i>${esc(p)}</span><span class="tr"><i style="width:${pct(p)}%;background:${col(p)}"></i></span><b>${f2(per(p))} kWh</b><span>${Math.round(pct(p))}%</span></div>`).join('')}</div>
       <div class="rc"><h3>Daily use (kWh)</h3>
