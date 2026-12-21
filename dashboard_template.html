@@ -539,15 +539,17 @@ function activity() {
 }
 // ---- double-tap a bar: that day's use hour by hour ----
 DATA.hourly = DATA.hourly || {};
+// one shared scale: the busiest hour across all logged days, rounded up to a tidy number
+const HMAX = (() => { let m = 0.05; for (const H of Object.values(DATA.hourly)) for (let i = 0; i < 24; i++) m = Math.max(m, Object.values(H).reduce((a, v) => a + (v[i] || 0), 0)); return Math.ceil(m * 20) / 20; })();
 function openDay(d) {
   const rec = byDay[d] || {}, tot = DATA.devices.reduce((a, p) => a + (rec[p] || 0), 0), H = DATA.hourly[d], hc = HC(d);
   $('dmTitle').textContent = d === today ? 'Today so far' : nice(d, {weekday:'long', day:'numeric', month:'long'});
   let html = `<div class="dkp"><div><div class="l">Energy</div><div class="v">${f2(tot)}<small>kWh</small></div></div><div><div class="l">Carbon</div><div class="v">${kg(tot)}<small>kg CO₂-e</small></div></div><div><div class="l">On site</div><div class="v">${hc ? hc.all : WORK.has(d) ? '✓' : 0}<small>${hc ? hc.peach + ' Peach' : 'people'}</small></div></div></div>`;
   if (H) {
-    const hr = [...Array(24)].map((_, i) => DATA.devices.map(p => (H[p] || [])[i] || 0)), mx = Math.max(...hr.map(a => a.reduce((x, y) => x + y, 0)), 0.001);
+    const hr = [...Array(24)].map((_, i) => DATA.devices.map(p => (H[p] || [])[i] || 0)), mx = HMAX;   // same scale for every day
     const pk = hr.map(a => a.reduce((x, y) => x + y, 0)).reduce((b, v, i, arr) => v > arr[b] ? i : b, 0), lbl = i => (i % 12 || 12) + (i < 12 ? 'am' : 'pm');
     const night = [...hr.slice(0, 6), ...hr.slice(19)].reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0);
-    html += `<div class="hrs">${hr.map((a, i) => `<div class="h${i < 6 || i >= 19 ? ' off' : ''}" title="${lbl(i)}: ${a.map((v, j) => DATA.devices[j] + ' ' + v.toFixed(3)).join(', ')} kWh">${a.map((v, j) => `<i style="height:${v / mx * 100}%;background:${col(DATA.devices[j])}"></i>`).join('')}</div>`).join('')}</div>
+    html += `<div class="sub" style="font-size:11px;margin:10px 0 -8px">kWh per hour · scale 0 to ${HMAX.toFixed(2)}</div><div class="hrs" style="background:linear-gradient(var(--line,#e5e9f0),var(--line,#e5e9f0)) 0 0/100% 1px no-repeat,linear-gradient(var(--line,#e5e9f0),var(--line,#e5e9f0)) 0 50%/100% 1px no-repeat">${hr.map((a, i) => `<div class="h${i < 6 || i >= 19 ? ' off' : ''}" title="${lbl(i)}: ${a.map((v, j) => DATA.devices[j] + ' ' + v.toFixed(3)).join(', ')} kWh">${a.map((v, j) => `<i style="height:${v / mx * 100}%;background:${col(DATA.devices[j])}"></i>`).join('')}</div>`).join('')}</div>
       <div class="hrx"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
       <div class="sub" style="font-size:13px;margin-bottom:10px">Busiest hour ${lbl(pk)}. Overnight (7pm to 6am, shaded) used ${f2(night)} kWh${tot ? ', ' + Math.round(night / tot * 100) + '% of the day' : ''}.</div>`;
   } else html += `<div class="sub" style="font-size:13px;margin:12px 0">Only the daily total was recorded for this day, so there's no hour-by-hour view. Hourly detail starts from 14 Dec.</div>`;
