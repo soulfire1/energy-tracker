@@ -38,3 +38,7 @@ os.makedirs(os.path.join(HERE, "docs"), exist_ok=True)
 with open(os.path.join(HERE, "docs", "index.html"), "w") as f:
     f.write(tpl.replace("__DATA__", json.dumps(payload)).replace("__LIVE_URL__", os.environ.get("LIVE_URL", "")))
 print("Dashboard written:", len(payload["daily"]), "device-days")
+
+# Copy the PEACH Innovator hub into the site at /innovator/
+import shutil
+shutil.copytree(os.path.join(HERE, "innovator"), os.path.join(HERE, "docs", "innovator"), dirs_exist_ok=True)
