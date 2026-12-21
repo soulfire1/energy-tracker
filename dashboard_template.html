@@ -52,6 +52,7 @@ button{font:inherit;color:inherit}
 .rv{opacity:0}.rv.in{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
 .b{transform-origin:bottom;animation:grow .55s cubic-bezier(.2,.7,.2,1) both}
 .stack{animation:fill .8s cubic-bezier(.2,.7,.2,1) both}
+.quiet .b,.quiet .stack,.quiet .rv.in{animation:none!important}
 .tile{transition:transform .2s,box-shadow .2s}.tile:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 .up,.tabs button,.chips2 button,.pickbtn{transition:transform .15s,background .15s,box-shadow .15s,opacity .15s}.up:active,.chips2 button:active{transform:scale(.97)}
 .modal:not([hidden]){animation:fade .18s ease-out}.modal:not([hidden]) .mbox{animation:zoom .22s cubic-bezier(.2,.7,.2,1)}
@@ -403,7 +404,7 @@ const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Melbourne'})
 const D = s => new Date(s + 'T00:00:00Z'), iso = d => d.toISOString().slice(0,10);
 const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 const nice = (s, o) => D(s).toLocaleDateString('en-AU', Object.assign({timeZone:'UTC'}, o));
-let LTAP = {};
+let LTAP = {}, QUIET = false;
 let byDay = {}, selected = null, span = 7, range = [], cFrom = add(today, -13), cTo = today;
 
 const index = () => { byDay = {}; DATA.daily.forEach(r => { (byDay[r.date] ??= {})[r.device] = (byDay[r.date][r.device] || 0) + r.kwh; }); };
@@ -430,6 +431,7 @@ function tiles() {
 }
 
 function chart() {
+  $('bars').closest('section').classList.toggle('quiet', QUIET); QUIET = false;   // no re-animation when a bar is tapped
   const all = Object.keys(byDay).sort();
   const custom = span < 0, last = custom ? cTo : today;
   const first = custom ? cFrom : span ? add(today, -(span - 1)) : (all[0] || today);
@@ -446,8 +448,8 @@ function chart() {
   $('legend2').hidden = !days.some(isOff);
   $('xl').innerHTML = days.map((d,i) => `<span>${i % every ? '' : short ? nice(d,{weekday:'short'}) + '<br>' + nice(d,{day:'numeric'}) : nice(d,{day:'numeric',month:'numeric'})}</span>`).join('');
   $('bars').querySelectorAll('.col').forEach(c => c.onclick = () => { const d = c.dataset.d, now = Date.now();
-    if (LTAP.d === d && now - LTAP.t < 400) { LTAP = {}; selected = d; chart(); openDay(d); return; }   // double tap: open that day
-    LTAP = {d, t: now}; selected = selected === d ? null : d; chart(); });
+    if (LTAP.d === d && now - LTAP.t < 400) { LTAP = {}; selected = d; QUIET = true; chart(); openDay(d); return; }   // double tap: open that day
+    LTAP = {d, t: now}; selected = selected === d ? null : d; QUIET = true; chart(); });
   dayCard();
 }
 
