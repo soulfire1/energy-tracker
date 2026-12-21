@@ -76,8 +76,13 @@ html.arrive body{animation:arrive .5s cubic-bezier(.2,.8,.2,1) backwards}
 .burger:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .burger i{display:block;width:18px;height:1.5px;border-radius:2px;background:currentColor;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s}
 .menu.open .burger i:nth-child(1){transform:translateY(6.5px) rotate(45deg)}.menu.open .burger i:nth-child(2){opacity:0}.menu.open .burger i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
-.drop{position:absolute;top:calc(100% + 10px);left:0;z-index:40;min-width:230px;padding:8px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.14);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.2,1),visibility .3s}
-.menu.open .drop{opacity:1;visibility:visible;transform:none}
+.drop{position:fixed;top:0;left:0;bottom:0;z-index:41;width:min(300px,86vw);padding:14px 12px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);border-radius:0 20px 20px 0;box-shadow:0 18px 44px rgba(15,23,42,.18);visibility:hidden;transform:translateX(-100%);transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s}
+.drop.open{visibility:visible;transform:none}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.35);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.scrim.open{opacity:1;visibility:visible}
+.dtop{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 12px 12px;font-weight:600;font-size:17px}
+.drop a .hl{display:flex;align-items:center;gap:10px;color:inherit}
+.drop .dfoot{margin-top:auto;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:16px;font-weight:600}
+
 .drop a,.drop button{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 12px;border-radius:10px;font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;text-align:left;transition:background .2s}
 .drop a span,.drop button span{color:var(--muted)}
 .drop a:hover,.drop button:hover,.drop a:focus-visible,.drop button:focus-visible{background:var(--soft);outline:none}
@@ -172,7 +177,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <div class="top" id="top"><div class="in">
   <div class="menu" id="menu"><button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drop"><i></i><i></i><i></i></button>
     <div class="drop" id="drop" role="menu">
-      <a href="../" target="_top" role="menuitem">PEACH Innovator<span>Home</span></a>
+      <div class="dtop"><span>Energy Tracking</span><button class="x" id="dropX" type="button" aria-label="Close menu">&times;</button></div>
+      <a href="#home" role="menuitem" data-home><span class="hl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Home</span><span>All projects</span></a>
       <a href="#top" role="menuitem" data-m>Live now<span>Watts</span></a>
       <a href="#devices" role="menuitem" data-m>Devices<span>Per plug</span></a>
       <a href="#usage" role="menuitem" data-m>Usage<span>Chart</span></a>
@@ -182,11 +188,12 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <hr>
       <button type="button" role="menuitem" data-click="uploadBtn">Upload data<span>CSV</span></button>
       <button type="button" role="menuitem" data-click="expBtn">Export report<span>PDF / CSV</span></button>
+      <a class="dfoot" href="../" target="_top" role="menuitem">PEACH Innovator<span>Home</span></a>
     </div></div>
-  <div class="brand"><span>Energy Tracking</span></div>
+  <a class="brand" id="brand" href="#home"><span>Energy Tracking</span></a>
   <div class="pick">
     <button class="pickbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="no">2570</span><b>DPV Health Craigieburn</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="list" id="pickList" hidden><button aria-current="true"><b>2570 · DPV Health Craigieburn</b><small id="pickPlugs"></small></button></div>
+    <div class="list" id="pickList" hidden></div>
   </div>
   <img class="peach" alt="Peach" src="data:image/png;base64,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">
 </div></div>
@@ -245,8 +252,84 @@ main.dv>.hero,main.dv>#usage,main.dv>#activity,main.dv>#months,main.dv>#carbon,m
 .dhid{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:14px}.dhid button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:13px;min-height:34px}.dhid button:hover{background:var(--soft)}
 .dl input[type=time]{font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
 </style>
-<main>
-  <div class="hi"><div><h1>2570 - DPV Health Craigieburn</h1><div class="sub" id="prHead" hidden></div></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
+<style>
+a.brand{color:inherit;text-decoration:none;border-radius:10px}
+a.brand:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+body.at-home #dash,body:not(.at-home) #home{display:none}
+#home .hi{margin-bottom:22px}
+#home .hsub{color:var(--muted);margin-top:6px}
+.hnow{background:linear-gradient(160deg,var(--blue),#1d4fb0);color:#fff;border-radius:0;margin:0 calc(50% - 50vw + 8px) 18px;padding:24px max(20px,calc(50vw - 578px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.hnow{margin-inline:-20px;padding-inline:20px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hnow .l{font-weight:600;opacity:.85;font-size:14px}
+.hnow .v{font-size:38px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.hnow .v small{font-size:15px;font-weight:600;opacity:.8;margin-left:4px}
+.hnow .s{font-size:13px;opacity:.8;margin-top:2px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.pcard{display:flex;flex-direction:column;text-align:left;width:100%;cursor:pointer;transition:box-shadow .2s,border-color .2s;font:inherit;color:inherit}
+.pcard:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:0 12px 30px rgba(15,23,42,.08)}
+.pcard:focus-visible{outline:3px solid var(--blue2);border-color:var(--blue)}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ph .no{background:var(--blue2);color:var(--blue);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}
+.pn{font-size:19px;font-weight:600;letter-spacing:-.01em;margin-top:10px;line-height:1.25}
+.pa{color:var(--muted);font-size:14px;margin-top:2px}
+.pst{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pst.on{background:#eefaf3;color:var(--green)}.pst.on i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.pstats>div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.pstats .l{color:var(--muted);font-size:13px;font-weight:500}
+.pstats .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.pstats .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.pspark{display:flex;align-items:flex-end;gap:3px;height:54px;margin-top:14px}.pspark i{flex:1;border-radius:4px 4px 2px 2px;min-height:3px;background:var(--blue)}
+.pfoot{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.pempty{margin-top:16px;background:var(--soft);border-radius:14px;padding:14px;color:var(--muted);font-size:14px;flex:1}
+.padd{border:2px dashed var(--line);background:none;border-radius:20px;min-height:220px;display:grid;place-items:center;align-content:center;gap:10px;cursor:pointer;color:var(--muted);font:inherit;font-weight:600;font-size:16px;padding:20px}
+.padd:hover,.padd:focus-visible{border-color:var(--blue);color:var(--blue);outline:none;background:color-mix(in srgb,var(--blue2) 35%,transparent)}
+.padd .plus{width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.padd:hover .plus{background:var(--blue2)}
+.list .lsep{height:1px;background:var(--line);margin:6px 4px}
+.list .ladd{display:flex;align-items:center;gap:10px;color:var(--blue);font-weight:600}
+.list .ladd .pl1{width:26px;height:26px;border-radius:50%;background:var(--blue2);display:grid;place-items:center;flex:none}
+.list .lall{font-weight:600}
+.fld input[type=text]{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+.fld input[type=text]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--blue2)}
+.ferr{color:var(--red);font-size:14px;margin:-6px 0 14px}
+.nodata{text-align:center;padding:48px 20px}
+.nodata .plus{margin:0 auto 14px;width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--muted)}
+.nodata p{color:var(--muted);max-width:52ch;margin:8px auto 18px}
+.nodata .up{margin:0 auto}
+.ht{display:flex;align-items:center;gap:12px}
+.back{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;text-decoration:none;transition:background .2s,border-color .2s}
+.back:hover{background:var(--soft);border-color:#d5dae3}
+.back:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+<main id="home" aria-labelledby="homeTitle">
+  <div class="hi"><div><h1 id="homeTitle">All projects</h1><div class="hsub">Energy use across Peach Construction sites</div></div><div class="wx"><div class="sub" id="hWhen"></div></div></div>
+  <section class="hnow" id="hNow" aria-label="Totals across all projects"></section>
+  <div class="ch"><h2>Projects</h2><div class="sub" id="hCount"></div></div>
+  <section class="pgrid" id="pGrid"></section>
+  <div class="foot" id="hFoot"></div>
+</main>
+<main id="pEmpty" hidden>
+  <div class="hi"><div class="ht"><div><h1 id="peTitle"></h1><div class="hsub" id="peAddr"></div></div></div></div>
+  <section class="card nodata">
+    <div class="plus"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <h2>No energy data yet</h2>
+    <p>Smart plugs haven't been linked to this project yet. Once they are, live readings, usage and carbon emissions will show here like they do for DPV Health Craigieburn.</p>
+    <a class="up ghost" href="#home" style="text-decoration:none;display:inline-flex">Back to all projects</a>
+  </section>
+</main>
+<div class="modal" id="npModal" hidden role="dialog" aria-modal="true" aria-labelledby="npTitle">
+  <form class="mbox" id="npForm" novalidate>
+    <div class="mh"><h2 id="npTitle">Add new project</h2><button class="x" id="npX" type="button" aria-label="Close">&times;</button></div>
+    <label class="fld">Project number<input type="text" id="npNo" inputmode="numeric" autocomplete="off" placeholder="e.g. 2571"></label>
+    <label class="fld">Project name<input type="text" id="npName" autocomplete="off" placeholder="e.g. Monash Uni Building H"></label>
+    <label class="fld">Site address<input type="text" id="npAddr" autocomplete="off" placeholder="Optional"></label>
+    <div class="ferr" id="npErr" hidden></div>
+    <div class="sumx" id="npNote">The project is added to the home page and the project list. You can link smart plugs to it later.</div>
+    <div class="mf"><button class="up ghost" id="npCancel" type="button">Cancel</button><button class="up" id="npGo" type="submit">Add project</button></div>
+  </form>
+</div>
+<main id="dash">
+  <div class="hi"><div class="ht"><div><h1>2570 - DPV Health Craigieburn</h1><div class="sub" id="prHead" hidden></div></div></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
   <div class="tabs vtabs" id="vtabs" role="tablist"><button type="button" role="tab" data-v="ov" class="on" aria-selected="true">Overview</button><button type="button" role="tab" data-v="dev" aria-selected="false">Devices</button></div>
   <section class="hero">
     <div class="card now" id="nowCard">
@@ -429,7 +512,7 @@ function tiles() {
   ];
   $('tiles').innerHTML = t.map(([l,v,s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${f2(v)}<small>kWh</small></div><div class="s">${s}</div></div>`).join('');
   $('when').textContent = nice(today, {weekday:'long', day:'numeric', month:'long'}) + ' · Craigieburn';
-  $('pickPlugs').textContent = DATA.devices.join(' · ');
+  if ($('pickPlugs')) $('pickPlugs').textContent = DATA.devices.join(' · ');
   $('foot').textContent = 'Daily totals updated ' + DATA.updated;
 }
 
@@ -590,7 +673,7 @@ function devices() {
       <div class="df">${SCHED[p] && SCHED[p].on ? 'Schedule: ' + esc(sTxt(SCHED[p])) + '. ' : ''}${all ? Math.round(td / all * 100) : 0}% of all use since ${nice(first, {day:'numeric', month:'short'})} · ${kg(td)} kg CO₂-e. Faded bars are days nobody was on site.</div></div>`; }).join('') + (gone.length ? `<div class="dhid"><span>Not shown:</span>${gone.map(([p, a]) => `<button type="button" data-show="${esc(p)}">${esc(p)} · ${a}</button>`).join('')}</div>` : '');
 }
 function setView(v) {
-  document.querySelector('main').classList.toggle('dv', v === 'dev');
+  $('dash').classList.toggle('dv', v === 'dev');
   $('vtabs').querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
 }
 $('vtabs').querySelectorAll('button').forEach(b => b.onclick = () => setView(b.dataset.v));
@@ -687,7 +770,7 @@ $('cFrom').value = cFrom; $('cTo').value = cTo; $('cFrom').max = $('cTo').max = 
 $('cFrom').onchange = $('cTo').onchange = () => { let a = $('cFrom').value || cFrom, b = $('cTo').value || cTo;
   if (a > b) [a, b] = [b, a]; if (b > today) b = today; if (a > today) a = today;
   cFrom = a; cTo = b; $('cFrom').value = a; $('cTo').value = b; selected = null; chart(); };
-$('pickBtn').onclick = e => { e.stopPropagation(); const l = $('pickList'); l.hidden = !l.hidden; $('pickBtn').setAttribute('aria-expanded', !l.hidden); };
+$('pickBtn').onclick = e => { e.stopPropagation(); const l = $('pickList'); l.hidden = !l.hidden; $('pickBtn').setAttribute('aria-expanded', !l.hidden); if (!l.hidden) l.querySelector('[aria-current]')?.focus(); };
 document.addEventListener('click', () => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); });
 
 // ---- live: asks the Cloudflare worker for each plug's reading every 10 seconds ----
@@ -709,7 +792,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
         const v = !r ? 'not linked' : !r.ok ? 'no reading' : r.on === false ? 'off' : val(n).toLocaleString('en-AU', {maximumFractionDigits:0}) + ' W';
         return `<div class="pl"><span>${esc(n)}</span><span class="tr"><i style="width:${val(n) / top * 100}%"></i></span><b>${v}</b></div>`; }).join('');
       $('dot').className = 'dot on'; $('ago').textContent = 'live';
-      LIVEP = readings; devices();
+      LIVEP = readings; devices(); window.__homeLive && window.__homeLive();
     } catch (e) { $('dot').className = 'dot err'; $('ago').textContent = 'offline'; }
   };
   $('ago').textContent = 'live';
@@ -838,7 +921,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     *,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important}
     .top{position:static!important;backdrop-filter:none!important}#pickBtn svg{display:none!important}.menu,.top .chev,#vtabs,#tabs,#custom,#dayHint,.addold,#devices,.modal,.tip,.live,.foot,.wx{display:none!important}
     #prHead{display:block!important;margin-top:6px;font-size:15px}
-    .top .in{max-width:none!important;padding:12px 20px!important}#prDev{display:block!important;margin-top:16px;break-before:page;page-break-before:always}#prTable{display:block!important;margin-top:20px}
+    .top .in{max-width:none!important;padding:12px 20px!important}#prDev{display:block!important;margin-top:16px;break-before:page;page-break-before:always}#prTable{display:block!important;margin-top:20px}.pl{grid-template-columns:110px minmax(0,1fr) 110px!important}
     #prDev{border:0!important;padding:0!important;background:none!important}#prDev>h2{font-size:24px;margin:0 0 14px}#prDev .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
     .pdv{border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin:0;break-inside:avoid}
     .pdv .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.pdv h3{font-size:21px;margin:0;display:flex;align-items:center;gap:10px}.pdv h3 i{width:14px;height:14px;border-radius:4px;display:inline-block}
@@ -1092,14 +1175,123 @@ document.querySelectorAll('input[type=date]').forEach(inp => {
   };
 });
 
+// ---- projects: home overview, project picker and "add new project" ----
+{
+  const BUILTIN = {no:'2570', name:'DPV Health Craigieburn', addr:'264 Craigieburn Road, Craigieburn', live:true};
+  let EXTRA = [], DB = null;
+  try { EXTRA = JSON.parse(localStorage.getItem('energy-projects') || '[]'); } catch (e) {}
+  const all = () => [BUILTIN, ...EXTRA.filter(p => p.no !== BUILTIN.no).sort((a, b) => a.no.localeCompare(b.no, 'en', {numeric:true}))];
+  const find = no => all().find(p => p.no === no);
+  const cur = () => { const m = location.hash.match(/^#p([A-Za-z0-9-]+)$/); return m ? m[1] : null; };
+  const f1 = n => n.toLocaleString('en-AU', {minimumFractionDigits:1, maximumFractionDigits:1});
+  const plus = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  const liveW = () => LIVEP ? Object.values(LIVEP).reduce((a, r) => a + (r && r.ok && r.on !== false ? r.power_w || 0 : 0), 0) : null;
+
+  function stats() {   // DPV numbers from the tracker's own data
+    const ms = today.slice(0,8) + '01', first = Object.keys(byDay).sort()[0] || today;
+    const last = []; for (let i = 13; i >= 0; i--) last.push(add(today, -i));
+    return {month: sumRange(ms, today), total: sumRange(first, today), last: last.map(dayTotal), plugs: DATA.devices.length};
+  }
+
+  function renderHome() {
+    const ps = all(), s = stats(), w = liveW();
+    $('hWhen').textContent = nice(today, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    $('hNow').innerHTML = [
+      ['Live now', w == null ? '--' : Math.round(w).toLocaleString('en-AU'), 'W', 'Across all linked plugs'],
+      ['This month', f1(s.month), 'kWh', cost(s.month) + ' at ' + DATA.rate + 'c/kWh'],
+      ['Carbon this month', f1(s.month * EF), 'kg', 'CO₂-e, Scope 2'],
+      ['Projects', ps.length, '', ps.filter(p => p.live).length + ' with plugs linked']
+    ].map(([l, v, u, t]) => `<div><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${esc(t)}</div></div>`).join('');
+    $('hCount').textContent = ps.length + (ps.length === 1 ? ' project' : ' projects');
+    const mx = Math.max(.5, ...s.last);
+    $('pGrid').innerHTML = ps.map(p => {
+      const head = `<div class="ph"><span class="no">${esc(p.no)}</span>${p.live ? `<span class="pst on"><i></i>${w == null ? 'Live' : Math.round(w).toLocaleString('en-AU') + ' W now'}</span>` : '<span class="pst">No plugs yet</span>'}</div>
+        <div class="pn">${esc(p.name)}</div>${p.addr ? `<div class="pa">${esc(p.addr)}</div>` : ''}`;
+      const body = p.live
+        ? `<div class="pstats"><div><div class="l">This month</div><div class="v">${f1(s.month)}<small>kWh</small></div></div><div><div class="l">Carbon</div><div class="v">${f1(s.month * EF)}<small>kg</small></div></div><div><div class="l">Cost</div><div class="v">${cost(s.month)}</div></div></div>
+           <div class="pspark" aria-label="Daily kWh, last 14 days">${s.last.map(k => `<i style="height:${Math.max(4, k / mx * 100)}%"></i>`).join('')}</div>
+           <div class="pfoot"><span>${s.plugs} plugs · last 14 days</span><span>${f1(s.total)} kWh all time</span></div>`
+        : `<div class="pempty">Link smart plugs to this project to start tracking its energy use.</div>`;
+      return `<button type="button" class="card pcard" data-go="${esc(p.no)}" aria-label="Open ${esc(p.no)} ${esc(p.name)}">${head}${body}</button>`;
+    }).join('') + `<button type="button" class="padd" data-add><span class="plus">${plus}</span>Add new project</button>`;
+    $('hFoot').textContent = 'Carbon uses 0.74 kg CO₂-e per kWh, the Victorian Scope 2 factor in the National Greenhouse Accounts Factors 2026.';
+  }
+  window.__homeLive = () => { if (!cur()) renderHome(); };
+
+  function renderPick() {
+    const c = cur(), p = c && find(c);
+    $('pickBtn').innerHTML = (p ? `<span class="no">${esc(p.no)}</span><b>${esc(p.name)}</b>` : '<b>All projects</b>') + '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+    $('pickList').innerHTML = `<button type="button" class="lall" data-go=""${p ? '' : ' aria-current="true"'}>All projects<small>Overview of every site</small></button><div class="lsep"></div>`
+      + all().map(x => `<button type="button" data-go="${esc(x.no)}"${p && p.no === x.no ? ' aria-current="true"' : ''}><b>${esc(x.no)} · ${esc(x.name)}</b><small>${x.live ? esc(DATA.devices.join(' · ')) : 'No plugs yet'}</small></button>`).join('')
+      + `<div class="lsep"></div><button type="button" class="ladd" data-add><span class="pl1">${plus}</span>Add new project</button>`;
+  }
+
+  function route() {
+    const c = cur(), p = c && find(c);
+    document.body.classList.toggle('at-home', !p);
+    $('pEmpty').hidden = !p || p.live;
+    $('dash').hidden = !p || !p.live;
+    if (p && !p.live) { $('peTitle').textContent = p.no + ' - ' + p.name; $('peAddr').textContent = p.addr || ''; }
+    if (!p) renderHome();
+    renderPick();
+    document.title = p ? p.no + ' ' + p.name + ' · Energy Tracking' : 'Energy Tracking · All projects';
+  }
+
+  const go = no => { $('pickList').hidden = true; $('pickBtn').setAttribute('aria-expanded', 'false'); location.hash = no ? 'p' + no : 'home'; scrollTo({top:0}); };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); $('pickList').hidden = true; openAdd(); return; }
+    const g = e.target.closest('[data-go]'); if (g && (g.closest('#pGrid') || g.closest('#pickList'))) { e.stopPropagation(); go(g.dataset.go); }
+  });
+  addEventListener('hashchange', route); window.__route = route;
+
+  // add-project form
+  const M = $('npModal'), err = t => { $('npErr').textContent = t; $('npErr').hidden = !t; };
+  function openAdd() { $('npForm').reset(); err(''); M.hidden = false; $('npNo').focus(); }
+  const closeAdd = () => { M.hidden = true; };
+  $('npX').onclick = $('npCancel').onclick = closeAdd;
+  M.onclick = e => { if (e.target === M) closeAdd(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !M.hidden) closeAdd(); });
+  $('npForm').onsubmit = async e => {
+    e.preventDefault();
+    const no = $('npNo').value.trim(), name = $('npName').value.trim(), addr = $('npAddr').value.trim();
+    if (!/^[A-Za-z0-9-]{1,20}$/.test(no)) return err('Enter a project number using letters, numbers or dashes.'), $('npNo').focus();
+    if (!name) return err('Enter a project name.'), $('npName').focus();
+    if (find(no)) return err('Project ' + no + ' is already in the list.'), $('npNo').focus();
+    const rec = {no, name, addr, added: Date.now()};
+    $('npGo').disabled = true;
+    try {
+      if (DB) await DB.doc('projects/' + no).set(rec);
+      EXTRA = [...EXTRA, rec]; try { localStorage.setItem('energy-projects', JSON.stringify(EXTRA)); } catch (x) {}
+      closeAdd(); go(no);
+    } catch (x) { err("Couldn't save the project. Check your connection and try again."); }
+    finally { $('npGo').disabled = false; }
+  };
+
+  route();
+  (async () => {   // shared project list, so every viewer sees the same projects
+    try {
+      DB = window.claude?.use ? await window.claude.use('db') : null; if (!DB) return;
+      DB.collection('projects').onSnapshot(snap => {
+        if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+        EXTRA = snap.docs.map(d => d.data()).filter(p => p && typeof p.no === 'string' && typeof p.name === 'string').map(p => ({no: p.no, name: p.name, addr: typeof p.addr === 'string' ? p.addr : '', added: p.added || 0}));
+        try { localStorage.setItem('energy-projects', JSON.stringify(EXTRA)); } catch (x) {}
+        route();
+      }, () => {});
+    } catch (e) { DB = null; }
+  })();
+}
+
 // ---- three-line menu ----
 {
-  const menu = $('menu'), b = $('burger'), set = o => { menu.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+  const menu = $('menu'), b = $('burger'), drop = $('drop'), scrim = document.createElement('div'); scrim.className = 'scrim'; document.body.append(scrim, drop);
+  const set = o => { menu.classList.toggle('open', o); drop.classList.toggle('open', o); scrim.classList.toggle('open', o); b.setAttribute('aria-expanded', o); if (o) setTimeout(() => $('dropX').focus(), 60); };
+  $('dropX').onclick = () => { set(false); b.focus(); };
   b.addEventListener('click', e => { e.stopPropagation(); set(!menu.classList.contains('open')); });
-  document.addEventListener('click', e => { if (!menu.contains(e.target)) set(false); });
+  document.addEventListener('click', e => { if (!menu.contains(e.target) && !drop.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { set(false); b.focus(); } });
-  $('drop').querySelectorAll('[data-m]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); set(false); setView(a.getAttribute('href') === '#devices' ? 'dev' : 'ov');
+  $('drop').querySelectorAll('[data-m]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); set(false); if (location.hash !== '#p2570') { location.hash = 'p2570'; window.__route && window.__route(); } setView(a.getAttribute('href') === '#devices' ? 'dev' : 'ov');
     const t = document.querySelector(a.getAttribute('href')); if (a.getAttribute('href') === '#top') scrollTo({top:0, behavior:'smooth'}); else if (t) scrollTo({top:t.getBoundingClientRect().top + scrollY - 80, behavior:'smooth'}); }));
+  $('drop').querySelectorAll('[data-home]').forEach(a => a.addEventListener('click', () => set(false)));
   $('drop').querySelectorAll('[data-click]').forEach(x => x.addEventListener('click', () => { set(false); $(x.dataset.click).click(); }));
 }
 }
