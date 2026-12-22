@@ -65,7 +65,7 @@ DOCS = os.path.join(HERE, "docs")
 shutil.copytree(os.path.join(HERE, "innovator"), os.path.join(DOCS, "innovator"), dirs_exist_ok=True)
 os.makedirs(os.path.join(DOCS, "innovator", "energy-tracker"), exist_ok=True)
 with open(os.path.join(DOCS, "innovator", "energy-tracker", "index.html"), "w") as f:
-    f.write(tpl.replace("__DATA__", json.dumps(payload)).replace("__LIVE_URL__", os.environ.get("LIVE_URL", "https://energy-live.fredy-collard.workers.dev")))
+    f.write(tpl.replace("__DATA__", json.dumps(payload)).replace("__LIVE_URL__", os.environ.get("LIVE_URL", "https://energy-live.peach-construction.workers.dev")))
 with open(os.path.join(DOCS, "index.html"), "w") as f:
     f.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Energy Tracking</title>'
             '<meta http-equiv="refresh" content="0; url=innovator/energy-tracker/">'
