@@ -23,6 +23,8 @@ const HOSTS = {
   sg: "openapi-sg.iotbing.com",
   cn: "openapi.tuyacn.com",
 };
+// also allows the team site, e.g. https://innovator.<subdomain>.workers.dev
+const okOrigin = o => !!o && (ORIGINS.includes(o) || /^https:\/\/innovator\.[a-z0-9-]+\.workers\.dev$/.test(o));
 const ORIGINS = ["https://peach.construction", "https://www.peach.construction", "https://peach-innovator.pages.dev", "https://soulfire1.github.io"];
 const CATEGORY = "peach_sched";
 
@@ -126,7 +128,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cors = {
-      "Access-Control-Allow-Origin": ORIGINS.includes(request.headers.get("Origin")) ? request.headers.get("Origin") : ORIGINS[0],
+      "Access-Control-Allow-Origin": okOrigin(request.headers.get("Origin")) ? request.headers.get("Origin") : ORIGINS[0],
       "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, X-Pin",

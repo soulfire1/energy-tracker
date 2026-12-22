@@ -1,0 +1,7 @@
+// Serves the built site (docs/) as a Cloudflare Worker with static assets.
+// Cloudflare runs `python3 build_dashboard.py` first, then `npx wrangler deploy`.
+{
+  "name": "innovator",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./docs", "html_handling": "auto-trailing-slash", "not_found_handling": "none" }
+}
