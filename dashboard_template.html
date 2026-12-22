@@ -1027,12 +1027,13 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
       $('prDate').innerHTML = `<div class="l">Reporting period</div><div class="v">${whole ? nice(a, {month:'long', year:'numeric'}) : nice(a, {day:'numeric', month:'short'}) + ' – ' + nice(b, lo)}</div><div class="s">${nice(a, lo)} to ${nice(b, lo)} · ${ds.length} day${ds.length === 1 ? '' : 's'}</div>`; }
     $('prHead').textContent = `Energy report · ${nice(a, {day:'numeric', month:'short', year:'numeric'})} to ${nice(b, {day:'numeric', month:'short', year:'numeric'})} · ${ds.length} day${ds.length === 1 ? '' : 's'} · Generated ${nice(today, {day:'numeric', month:'short', year:'numeric'})}`;
     const saved = ['watts', 'rate', 'plugs'].map(id => [id, $(id).innerHTML]), heads = [['actH', 'Site activity'], ['monH', 'Month by month'], ['co2mH', 'By month']];
+    const wasDev = $('dash').classList.contains('dv'); if (wasDev) setView('ov');   // the report always uses the Overview layout
     span = -1; cFrom = a; cTo = b; selected = null; QUIET = true; chart(); reportView(a, b, ds);
     document.querySelectorAll('.rv').forEach(x => x.classList.add('in'));
     const oldTitle = document.title; document.title = fileName(ds);   // the browser uses this as the PDF file name
     const done = () => { window.removeEventListener('afterprint', done); document.title = oldTitle; st.remove(); H.classList.remove('pagepdf', 'no-co2', 'no-kwh');
       ({span, cFrom, cTo, selected} = keep); saved.forEach(([id, h]) => $(id).innerHTML = h); heads.forEach(([id, t]) => $(id).textContent = t);
-      $('prTable').innerHTML = ''; $('prDev').innerHTML = ''; QUIET = true; renderAll(); };
+      $('prTable').innerHTML = ''; $('prDev').innerHTML = ''; QUIET = true; renderAll(); if (wasDev) setView('dev'); };
     window.addEventListener('afterprint', done);
     setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 60);
   };
