@@ -324,7 +324,7 @@ body.at-home #dash,body:not(.at-home) #home{display:none}
   </form>
 </div>
 <main id="dash">
-  <div class="hi"><div class="ht"><div><h1>2570 - DPV Health Craigieburn</h1><div class="sub" id="prHead" hidden></div></div></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
+  <div class="hi"><div class="ht"><div><h1>2570 - DPV Health Craigieburn</h1><div class="sub" id="prHead" hidden></div></div></div><div id="prDate" hidden></div><div class="wx"><div class="sub" id="when"></div><div class="wxv" id="wx"><span class="sub">Weather loading…</span></div></div></div>
   <div class="tabs vtabs" id="vtabs" role="tablist"><button type="button" role="tab" data-v="ov" class="on" aria-selected="true">Overview</button><button type="button" role="tab" data-v="dev" aria-selected="false">Devices</button></div>
   <section class="hero">
     <div class="card now" id="nowCard">
@@ -922,6 +922,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     *,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important}
     .top{position:static!important;backdrop-filter:none!important}#pickBtn svg{display:none!important}.menu,.top .chev,#vtabs,#tabs,#custom,#dayHint,.addold,#devices,.modal,.tip,.live,.foot,.wx{display:none!important}
     #prHead{display:block!important;margin-top:6px;font-size:15px}
+    #prDate{display:block!important;text-align:right;background:var(--soft);border-radius:16px;padding:14px 20px}#prDate .l{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}#prDate .v{font-size:30px;font-weight:700;letter-spacing:-.015em;line-height:1.15;margin-top:2px}#prDate .s{font-size:14px;color:var(--muted);margin-top:2px}
     .top .in{max-width:none!important;padding:12px 20px!important}#prDev{display:block!important;margin-top:16px;break-before:page;page-break-before:always}#prTable{display:block!important;margin-top:20px}.pl{grid-template-columns:110px minmax(0,1fr) 110px!important}
     #prDev{border:0!important;padding:0!important;background:none!important}#prDev>h2{font-size:24px;margin:0 0 14px}#prDev .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
     .pdv{border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin:0;break-inside:avoid}
@@ -1022,6 +1023,8 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const keep = {span, cFrom, cTo, selected}, st = document.createElement('style'), H = document.documentElement;
     st.textContent = PCSS; document.head.appendChild(st);
     H.classList.add('pagepdf'); H.classList.toggle('no-co2', !o.co2); H.classList.toggle('no-kwh', !o.kwh);
+    { const whole = a.slice(8) === '01' && add(b, 1).slice(8) === '01' && a.slice(0, 7) === b.slice(0, 7), lo = {day:'numeric', month:'short', year:'numeric'};
+      $('prDate').innerHTML = `<div class="l">Reporting period</div><div class="v">${whole ? nice(a, {month:'long', year:'numeric'}) : nice(a, {day:'numeric', month:'short'}) + ' – ' + nice(b, lo)}</div><div class="s">${nice(a, lo)} to ${nice(b, lo)} · ${ds.length} day${ds.length === 1 ? '' : 's'}</div>`; }
     $('prHead').textContent = `Energy report · ${nice(a, {day:'numeric', month:'short', year:'numeric'})} to ${nice(b, {day:'numeric', month:'short', year:'numeric'})} · ${ds.length} day${ds.length === 1 ? '' : 's'} · Generated ${nice(today, {day:'numeric', month:'short', year:'numeric'})}`;
     const saved = ['watts', 'rate', 'plugs'].map(id => [id, $(id).innerHTML]), heads = [['actH', 'Site activity'], ['monH', 'Month by month'], ['co2mH', 'By month']];
     span = -1; cFrom = a; cTo = b; selected = null; QUIET = true; chart(); reportView(a, b, ds);
