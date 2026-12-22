@@ -898,6 +898,12 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
   $('eKwh').onchange = $('eCo2').onchange = () => { $('expGo').disabled = !$('eKwh').checked && !$('eCo2').checked; };
   $('eFrom').onchange = $('eTo').onchange = () => { $('ePre').querySelectorAll('button').forEach(x => x.classList.remove('on')); sum(); };
 
+  // File name: [PROJECT NUMBER] - [PROJECT NAME] - [TRACKING TYPE] [MONTH YEAR]
+  const fileName = ds => { const a = ds[0], b = ds[ds.length - 1], m = d => nice(d, {month:'long'}), y = d => d.slice(0, 4);
+    const whole = a.slice(8) === '01' && add(b, 1).slice(8) === '01';
+    const when = whole ? (a.slice(0, 7) === b.slice(0, 7) ? m(a) + ' ' + y(a) : m(a) + (y(a) === y(b) ? '' : ' ' + y(a)) + ' to ' + m(b) + ' ' + y(b))
+      : (+a.slice(8)) + ' ' + m(a) + (y(a) === y(b) ? '' : ' ' + y(a)) + ' to ' + (+b.slice(8)) + ' ' + m(b) + ' ' + y(b);
+    return `2570 - DPV Health Craigieburn - Energy Tracking ${when}`; };
   const csv = (ds, proj, o) => {
     const cols = [...(o.kwh ? [...DATA.devices.map(p => [p + ' (kWh)', p, 1]), ['Total (kWh)', null, 1]] : []), ...(o.co2 ? [...DATA.devices.map(p => [p + ' (kg CO2-e)', p, EF]), ['Total (kg CO2-e)', null, EF]] : [])];
     const val = (d, p) => p ? ((byDay[d] || {})[p] || 0) : dayTotal(d);
@@ -907,7 +913,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const text = rows.map(r => r.map(c => /[",]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'}));
-    a.download = `2570-energy-${ds[0]}-to-${ds[ds.length - 1]}.csv`;
+    a.download = fileName(ds) + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
   };
   // PDF = the page itself, set to the chosen dates, printed on A3 so the desktop layout fits (scales to A4 cleanly)
@@ -1020,7 +1026,8 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const saved = ['watts', 'rate', 'plugs'].map(id => [id, $(id).innerHTML]), heads = [['actH', 'Site activity'], ['monH', 'Month by month'], ['co2mH', 'By month']];
     span = -1; cFrom = a; cTo = b; selected = null; QUIET = true; chart(); reportView(a, b, ds);
     document.querySelectorAll('.rv').forEach(x => x.classList.add('in'));
-    const done = () => { window.removeEventListener('afterprint', done); st.remove(); H.classList.remove('pagepdf', 'no-co2', 'no-kwh');
+    const oldTitle = document.title; document.title = fileName(ds);   // the browser uses this as the PDF file name
+    const done = () => { window.removeEventListener('afterprint', done); document.title = oldTitle; st.remove(); H.classList.remove('pagepdf', 'no-co2', 'no-kwh');
       ({span, cFrom, cTo, selected} = keep); saved.forEach(([id, h]) => $(id).innerHTML = h); heads.forEach(([id, t]) => $(id).textContent = t);
       $('prTable').innerHTML = ''; $('prDev').innerHTML = ''; QUIET = true; renderAll(); };
     window.addEventListener('afterprint', done);
