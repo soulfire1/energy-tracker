@@ -903,7 +903,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
     const whole = a.slice(8) === '01' && add(b, 1).slice(8) === '01';
     const when = whole ? (a.slice(0, 7) === b.slice(0, 7) ? m(a) + ' ' + y(a) : m(a) + (y(a) === y(b) ? '' : ' ' + y(a)) + ' to ' + m(b) + ' ' + y(b))
       : (+a.slice(8)) + ' ' + m(a) + (y(a) === y(b) ? '' : ' ' + y(a)) + ' to ' + (+b.slice(8)) + ' ' + m(b) + ' ' + y(b);
-    return `2570 - DPV Health Craigieburn - Energy Tracking ${when}`; };
+    return `2570 - DPV Health Craigieburn - Energy Tracking - ${when}`; };
   const csv = (ds, proj, o) => {
     const cols = [...(o.kwh ? [...DATA.devices.map(p => [p + ' (kWh)', p, 1]), ['Total (kWh)', null, 1]] : []), ...(o.co2 ? [...DATA.devices.map(p => [p + ' (kg CO2-e)', p, EF]), ['Total (kg CO2-e)', null, EF]] : [])];
     const val = (d, p) => p ? ((byDay[d] || {})[p] || 0) : dayTotal(d);
