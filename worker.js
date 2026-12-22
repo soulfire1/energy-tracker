@@ -23,7 +23,7 @@ const HOSTS = {
   sg: "openapi-sg.iotbing.com",
   cn: "openapi.tuyacn.com",
 };
-const ORIGINS = ["https://peach.construction", "https://www.peach.construction", "https://soulfire1.github.io"];
+const ORIGINS = ["https://peach.construction", "https://www.peach.construction", "https://peach-innovator.pages.dev", "https://soulfire1.github.io"];
 const CATEGORY = "peach_sched";
 
 let token = null, tokenExpiry = 0;

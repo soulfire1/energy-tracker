@@ -875,7 +875,7 @@ if (LIVE_URL && !LIVE_URL.startsWith('__')) {
 
 // ---- export: a details box (project, date range, format), then a portrait A4 PDF or a CSV ----
 {
-  const live = /github\.io$|peach\.construction$/.test(location.hostname);
+  const live = /github\.io$|peach\.construction$|pages\.dev$/.test(location.hostname);
   const note = t => { const m = $('uploadMsg'); m.hidden = false; m.textContent = t; };
   const firstDay = () => Object.keys(byDay).sort()[0] || today;
   const span2 = (a, b) => { const out = []; for (let d = a; d <= b; d = add(d, 1)) out.push(d); return out; };
